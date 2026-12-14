@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>† L1K0TAB † — Underground SoundCloud & Tour Simulator</title>
+    <!-- Telegram Mini App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #050203;
+            --bg-card: #110609;
+            --bg-card-hover: #1a080d;
+            --crimson: #dc143c;
+            --blood: #8b0000;
+            --border-crimson: rgba(220, 20, 60, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-void);
+            color: #f3e8eb;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            min-height: 100vh;
+        }
+
+        .font-gothic {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Subtle Grunge Cross Grid & Film Grain Overlay */
+        .grunge-bg {
+            background-color: #050203;
+            background-image: 
+                radial-gradient(circle at 18% 15%, rgba(139, 0, 0, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 82% 80%, rgba(220, 20, 60, 0.16) 0%, transparent 50%),
+                linear-gradient(rgba(220, 20, 60, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(220, 20, 60, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        .film-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 45;
+            opacity: 0.045;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .goth-card {
+            background: linear-gradient(160deg, rgba(22, 7, 12, 0.94) 0%, rgba(10, 3, 5, 0.97) 100%);
+            border: 1px solid var(--border-crimson);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(220, 20, 60, 0.14);
+            border-radius: 14px;
+        }
+
+        .goth-btn {
+            background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            box-shadow: 0 4px 16px rgba(220, 20, 60, 0.35);
+            transition: all 0.15s ease;
+        }
+
+        .goth-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            box-shadow: 0 6px 22px rgba(220, 20, 60, 0.55);
+            transform: translateY(-1px);
+        }
+
+        .goth-btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .goth-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Floating Crimson Butterflies */
+        @keyframes floatButterfly {
+            0% { transform: translateY(105vh) translateX(0px) rotate(0deg) scale(0.8); opacity: 0; }
+            15% { opacity: 0.55; }
+            50% { transform: translateY(50vh) translateX(28px) rotate(12deg) scale(1); }
+            85% { opacity: 0.45; }
+            100% { transform: translateY(-10vh) translateX(-20px) rotate(-10deg) scale(0.85); opacity: 0; }
+        }
+
+        .butterfly-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 2;
+            color: #dc143c;
+            filter: drop-shadow(0 0 6px rgba(220, 20, 60, 0.75));
+            animation: floatButterfly linear infinite;
+        }
+
+        /* Osu! Tap Circle Animations */
+        @keyframes popHit {
+            0% { transform: translate(-50%, -50%) scale(0.7); opacity: 1; }
+            100% { transform: translate(-50%, -95%) scale(1.25); opacity: 0; }
+        }
+
+        .hit-popup {
+            position: absolute;
+            pointer-events: none;
+            font-weight: 900;
+            animation: popHit 0.65s ease-out forwards;
+            text-shadow: 0 0 10px rgba(220, 20, 60, 0.9);
+            z-index: 30;
+        }
+
+        /* Custom Range Fader */
+        input[type="range"].vst-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #230a11;
+            border-radius: 999px;
+            border: 1px solid rgba(220, 20, 60, 0.35);
+            outline: none;
+        }
+
+        input[type="range"].vst-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ff4d6d, #99001f);
+            border: 2px solid #ffe4e6;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(220, 20, 60, 0.85);
+        }
+
+        /* Hide Scrollbar on Horizontal Nav */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="grunge-bg text-rose-50 pb-24">
+    <div class="film-grain"></div>
+    <div id="butterflies-layer"></div>
+
+    <!-- ==================== SPLASH SCREEN ==================== -->
+    <div id="splash-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050203]/95 backdrop-blur-md">
+        <div class="goth-card max-w-md w-full p-6 relative overflow-hidden border-red-600/40 text-center">
+            <div class="absolute top-3 left-3 text-red-700/50 text-xl font-gothic">†</div>
+            <div class="absolute top-3 right-3 text-red-700/50 text-xl font-gothic">†</div>
+            <div class="absolute bottom-3 left-3 text-red-700/50 text-xl font-gothic">†</div>
+            <div class="absolute bottom-3 right-3 text-red-700/50 text-xl font-gothic">†</div>
+
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/70 border border-red-700/40 text-[11px] uppercase tracking-widest text-red-300 mb-3">
+                <span>SoundCloud Underground</span>
+                <span>•</span>
+                <span>Release Ed.</span>
+            </div>
+
+            <h1 class="font-gothic text-4xl sm:text-5xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-rose-100 via-red-400 to-red-800 drop-shadow-[0_0_18px_rgba(220,20,60,0.65)] mb-1">
+                † L1K0TAB †
+            </h1>
+            <p class="text-xs text-rose-300/75 mb-5">От холодного подъезда и фитов с seik yshn до солдаута VK Stadium</p>
+
+            <!-- Quick Avatar Picker -->
+            <div class="mb-4">
+                <div class="text-[11px] uppercase tracking-wider text-rose-400/80 mb-2">Выбери облик артиста</div>
+                <div id="splash-avatars" class="grid grid-cols-4 gap-2 max-w-xs mx-auto"></div>
+            </div>
+
+            <!-- Nickname Input -->
+            <div class="mb-5 text-left">
+                <label class="block text-[11px] uppercase tracking-wider text-rose-400/80 mb-1">Твой никнейм (MC / SoundCloud)</label>
+                <input id="splash-nick-input" type="text" maxlength="22" placeholder="L1K0TAB"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-red-800/60 text-rose-100 font-bold text-sm focus:outline-none focus:border-red-500">
+            </div>
+
+            <div class="flex gap-2">
+                <button id="splash-ambient-btn" onclick="toggleAmbientSynth()"
+                    class="px-3.5 py-3 rounded-xl bg-red-950/60 border border-red-800/50 text-xs font-bold text-rose-200 hover:bg-red-900/50 transition">
+                    🔇 Эмбиент
+                </button>
+                <button onclick="enterGameFromSplash()"
+                    class="flex-1 goth-btn py-3 px-4 rounded-xl font-black text-sm uppercase tracking-wider text-white">
+                    † Войти в Андеграунд †
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ENDGAME LEGEND MODAL ==================== -->
+    <div id="legend-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="goth-card max-w-md w-full p-6 text-center border-red-500">
+            <div class="text-4xl mb-2">👑†🦋</div>
+            <h2 class="font-gothic text-2xl font-black text-red-400 mb-2">ЛЕГЕНДА АНДЕГРАУНДА</h2>
+            <p class="text-sm text-rose-200/85 mb-4 leading-relaxed">
+                Ты прошёл путь от сырого микрофона в подъезде до вершины чартов SoundCloud, фитов с <b>madk1d</b> и <b>CUPSIZE</b> и полного солдаута <b>VK Stadium</b>!
+            </p>
+            <div id="legend-summary" class="bg-black/60 rounded-xl p-3 border border-red-900/50 text-xs space-y-1 mb-5 text-left font-mono-tech"></div>
+            <button onclick="document.getElementById('legend-modal').classList.add('hidden')"
+                class="w-full goth-btn py-3 rounded-xl font-bold text-sm uppercase tracking-wider text-white">
+                Продолжить писать историю
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-80 z-40 pointer-events-none space-y-2"></div>
+
+    <!-- ==================== TOP HUD BAR ==================== -->
+    <header class="sticky top-0 z-30 bg-[#080305]/92 backdrop-blur-md border-b border-red-900/45 px-3 py-2.5">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            <!-- Profile Trigger -->
+            <button onclick="switchTab('profile')" class="flex items-center gap-2.5 text-left group">
+                <div id="hud-avatar" class="w-10 h-10 rounded-xl overflow-hidden border border-red-600/60 bg-red-950/60 flex items-center justify-center shrink-0 group-hover:border-red-400 transition"></div>
+                <div>
+                    <div class="flex items-center gap-1">
+                        <span id="hud-name" class="font-black text-sm text-rose-100 truncate max-w-[115px] sm:max-w-[160px]">L1K0TAB</span>
+                        <span id="hud-verified" class="hidden text-red-400 text-xs" title="Верифицирован">✦</span>
+                    </div>
+                    <div class="text-[10px] font-mono-tech text-red-400 flex items-center gap-1.5">
+                        <span id="hud-rank">Подъездный MC</span>
+                        <span>•</span>
+                        <span id="hud-reach">📡 x1.0</span>
+                    </div>
+                </div>
+            </button>
+
+            <!-- Core Currencies -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-black/65 border border-red-900/50 rounded-xl px-2.5 py-1.5 text-right">
+                    <div class="text-[9px] uppercase text-rose-400/75">Баланс</div>
+                    <div id="hud-money" class="font-mono-tech font-extrabold text-xs sm:text-sm text-emerald-400">1 500 ₽</div>
+                </div>
+                <div class="bg-black/65 border border-red-900/50 rounded-xl px-2.5 py-1.5 text-right">
+                    <div class="text-[9px] uppercase text-rose-400/75">Фаны</div>
+                    <div id="hud-fans" class="font-mono-tech font-extrabold text-xs sm:text-sm text-rose-200">0</div>
+                </div>
+                <div class="hidden sm:block bg-black/65 border border-red-900/50 rounded-xl px-2.5 py-1.5 text-right">
+                    <div class="text-[9px] uppercase text-rose-400/75">Стримы</div>
+                    <div id="hud-streams" class="font-mono-tech font-extrabold text-xs sm:text-sm text-red-400">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Passive Ticker -->
+        <div class="max-w-5xl mx-auto mt-1.5 pt-1.5 border-t border-red-950/60 flex items-center justify-between text-[10px] font-mono-tech text-rose-300/80">
+            <div class="flex items-center gap-3">
+                <span>🔥 Хайп: <b id="hud-hype" class="text-red-400">10%</b></span>
+                <span>🎧 Стримов: <b id="hud-streams-mobile" class="text-rose-100">0</b></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-emerald-400 font-bold" id="hud-income-sec">+0 ₽/сек</span>
+                <span class="text-rose-400" id="hud-fans-sec">+0 фан/сек</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== NAVIGATION TABS ==================== -->
+    <nav class="sticky top-[76px] z-20 bg-[#070204]/90 backdrop-blur-md border-b border-red-900/35">
+        <div class="max-w-5xl mx-auto flex overflow-x-auto no-scrollbar px-2 py-1.5 gap-1.5">
+            <button onclick="switchTab('studio')" id="tab-studio" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                🎙️ Студия
+            </button>
+            <button onclick="switchTab('mix')" id="tab-mix" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                🎚️ Сведение <span id="badge-mix" class="hidden w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+            </button>
+            <button onclick="switchTab('distro')" id="tab-distro" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                ☁️ Дропы <span id="badge-distro" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            </button>
+            <button onclick="switchTab('story')" id="tab-story" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                📜 Сюжет <span id="badge-story" class="px-1.5 py-0.2 bg-red-700 text-white rounded-full text-[10px]">1</span>
+            </button>
+            <button onclick="switchTab('feats')" id="tab-feats" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                🤝 Фиты
+            </button>
+            <button onclick="switchTab('tours')" id="tab-tours" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                🏟️ Туры
+            </button>
+            <button onclick="switchTab('shop')" id="tab-shop" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                🎛️ Шоп
+            </button>
+            <button onclick="switchTab('outfit')" id="tab-outfit" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                🦇 Шмот
+            </button>
+            <button onclick="switchTab('chart')" id="tab-chart" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                🏆 Чарт
+            </button>
+            <button onclick="switchTab('profile')" id="tab-profile" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                🩸 Профиль
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="max-w-5xl mx-auto p-3 sm:p-4 space-y-4">
+
+        <!-- 1. STUDIO TAB -->
+        <section id="view-studio" class="tab-view space-y-4">
+            <div class="goth-card p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-gothic text-lg sm:text-xl font-black text-rose-100 flex items-center gap-2">
+                            <span>† Запись на микрофон</span>
+                        </h2>
+                        <p id="studio-location-label" class="text-xs text-rose-400">Локация: Холодный подъезд (Бетонное эхо)</p>
+                    </div>
+                    <button onclick="previewCurrentBeat()" id="btn-beat-preview" class="px-3 py-2 rounded-xl bg-red-950/80 border border-red-700/50 text-xs font-bold text-rose-200 hover:bg-red-900/70 transition">
+                        ▶ Слушать тайп-бит
+                    </button>
+                </div>
+
+                <!-- Track Name Input -->
+                <div class="mb-4">
+                    <label class="block text-[11px] uppercase tracking-wider text-rose-400/80 mb-1">Название трека</label>
+                    <div class="flex gap-2">
+                        <input id="track-title-input" type="text" maxlength="36" placeholder="слезы на хроме"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/75 border border-red-900/60 text-sm font-bold text-rose-100 focus:outline-none focus:border-red-500">
+                        <button onclick="randomizeTrackTitle()" class="px-3.5 py-2.5 rounded-xl bg-red-950/70 border border-red-800/50 text-xs font-bold text-rose-200 hover:bg-red-900/60">
+                            🎲 Идея
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SoundCloud Underground Genre & Beatmaker Selector -->
+                <div class="mb-4">
+                    <div class="text-[11px] uppercase tracking-wider text-rose-400/80 mb-2">Выбери звук и битмейкера SoundCloud</div>
+                    <div id="beat-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                </div>
+
+                <!-- Osu! Rhythm Recording Arena -->
+                <div class="relative rounded-2xl border border-red-800/60 bg-gradient-to-b from-[#0d0407] to-[#050102] overflow-hidden">
+                    <div class="flex items-center justify-between px-3.5 py-2 border-b border-red-950/80 text-xs font-mono-tech">
+                        <span>Комбо: <b id="rec-combo" class="text-red-400">0x</b></span>
+                        <span id="rec-status-text" class="text-rose-300">Готов к записи</span>
+                        <span>Очки: <b id="rec-score" class="text-emerald-400">0</b></span>
+                    </div>
+
+                    <div id="osu-arena" class="relative w-full h-64 sm:h-72 overflow-hidden cursor-pointer select-none">
+                        <canvas id="bg-visualizer" class="absolute inset-0 w-full h-full opacity-35 pointer-events-none"></canvas>
+
+                        <!-- Idle Overlay -->
+                        <div id="rec-idle-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center z-10">
+                            <div class="text-3xl mb-2">🎙️†</div>
+                            <p class="text-xs sm:text-sm text-rose-200/85 max-w-sm mb-4">
+                                Нажимай на появляющиеся <b>кровавые кружочки</b> в момент, когда внешнее кольцо сойдётся с центром, чтобы выдать идеальный флоу!
+                            </p>
+                            <button onclick="startRecordingSession()" class="goth-btn px-6 py-3.5 rounded-2xl font-black text-sm uppercase tracking-wider text-white">
+                                🔴 Начать запись (REC)
+                            </button>
+                        </div>
+
+                        <!-- Dynamic Tap Circles Layer -->
+                        <div id="osu-circles-layer" class="absolute inset-0 z-20"></div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="h-2 bg-black w-full">
+                        <div id="rec-progress-bar" class="h-full bg-gradient-to-r from-red-700 via-rose-500 to-red-400 w-0 transition-all duration-100"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MIXING & MASTERING TAB -->
+        <section id="view-mix" class="tab-view hidden space-y-4">
+            <div id="mix-empty-state" class="goth-card p-8 text-center">
+                <div class="text-4xl mb-2">🎚️</div>
+                <h3 class="font-gothic text-lg font-bold text-rose-200 mb-1">Нет сырой демки</h3>
+                <p class="text-xs text-rose-400 mb-4">Сначала запиши вокал в студии, чтобы свести трек.</p>
+                <button onclick="switchTab('studio')" class="goth-btn px-5 py-2.5 rounded-xl text-xs font-bold uppercase text-white">
+                    Перейти в Студию
+                </button>
+            </div>
+
+            <div id="mix-console-card" class="hidden goth-card p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-red-950 pb-3">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-widest text-red-400 font-bold">Сведение в FL Studio / Ableton</span>
+                        <h3 id="mix-track-title" class="text-base sm:text-lg font-black text-rose-100">Трек</h3>
+                        <p id="mix-track-meta" class="text-xs text-rose-400"></p>
+                    </div>
+                    <button onclick="previewCurrentBeat()" class="px-3 py-2 rounded-xl bg-red-950/70 border border-red-800/50 text-xs font-bold text-rose-200">
+                        🎧 Бит чек
+                    </button>
+                </div>
+
+                <!-- Live Spectrum Canvas -->
+                <div class="rounded-xl bg-black/80 border border-red-900/50 p-2">
+                    <canvas id="mix-spectrum-canvas" class="w-full h-24 block"></canvas>
+                </div>
+
+                <!-- 4 VST Faders with Genre Target Zones -->
+                <div id="mix-sliders-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-xs text-rose-300">
+                        Точность сведения: <b id="mix-accuracy-preview" class="text-emerald-400 font-mono-tech">0%</b>
+                    </div>
+                    <button onclick="finishMixingTrack()" class="w-full sm:w-auto goth-btn px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider text-white">
+                        ✨ Рендер WAV и переход к Дропу
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DROPS, DISTRIBUTION & ALBUMS TAB -->
+        <section id="view-distro" class="tab-view hidden space-y-4">
+            <!-- Ready to Drop Card -->
+            <div id="distro-ready-card" class="hidden goth-card p-4 sm:p-5 border-red-500/60 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-600/50 text-emerald-300 text-[10px] font-bold uppercase">Готов к релизу</span>
+                        <h3 id="drop-track-title" class="text-lg font-black text-rose-100 mt-1">Название</h3>
+                        <p id="drop-track-stats" class="text-xs text-rose-300"></p>
+                    </div>
+                    <div class="text-right font-mono-tech">
+                        <div class="text-[10px] text-rose-400">Ожидаемый аванс</div>
+                        <div id="drop-est-payout" class="text-base font-black text-emerald-400">+0 ₽</div>
+                    </div>
+                </div>
+
+                <!-- Platform Selector -->
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-rose-400/80 mb-2">1. Площадка дистрибуции</div>
+                    <div id="platform-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- Drop Promo Format -->
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-rose-400/80 mb-2">2. Формат дропа и промо</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="selectDropFormat('standard')" id="fmt-standard" class="drop-fmt-btn p-3 rounded-xl border text-left transition">
+                            <div class="font-bold text-xs text-rose-100">☁️ Обычный дроп</div>
+                            <div class="text-[11px] text-rose-400 mt-0.5">Бесплатно • Стандартный охват</div>
+                        </button>
+                        <button onclick="selectDropFormat('tg_warmup')" id="fmt-tg_warmup" class="drop-fmt-btn p-3 rounded-xl border text-left transition">
+                            <div class="font-bold text-xs text-rose-100">🔥 Сниппет в ТГК (1 500 ₽)</div>
+                            <div class="text-[11px] text-rose-400 mt-0.5">x1.65 к доходу и фанам</div>
+                        </button>
+                        <button onclick="selectDropFormat('tiktok_raid')" id="fmt-tiktok_raid" class="drop-fmt-btn p-3 rounded-xl border text-left transition">
+                            <div class="font-bold text-xs text-rose-100">🦇 Эдиты + Паблики (6 000 ₽)</div>
+                            <div class="text-[11px] text-rose-400 mt-0.5">x2.4 к доходу и вирусу</div>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="publishCurrentTrack()" class="w-full goth-btn py-3.5 rounded-xl font-black text-sm uppercase tracking-wider text-white">
+                    🚀 ДРОПНУТЬ ТРЕК В СЕТЬ
+                </button>
+            </div>
+
+            <!-- EP / Album Bundler -->
+            <div class="goth-card p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="font-gothic text-base sm:text-lg font-black text-rose-100">💿 Сборка EP и Альбомов</h3>
+                        <p class="text-xs text-rose-400">Объединяй выпущенные синглы в крупные релизы для огромного буста стримов и аванса</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-xl bg-black/60 border border-red-900/50 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="font-black text-sm text-rose-100">🖤 Мини-альбом (EP • 3 трека)</div>
+                            <p class="text-xs text-rose-400 mt-1">Требуется 3 неиспользованных сингла. Даёт крупный аванс и x1.8 к пассивному доходу этих треков.</p>
+                        </div>
+                        <button onclick="createReleaseBundle('EP', 3, 1.8)" id="btn-craft-ep" class="goth-btn py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase text-white">
+                            Собрать EP (нужно 3 сингла)
+                        </button>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-black/60 border border-red-900/50 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="font-black text-sm text-rose-100">🩸 Полноформатный Альбом (6 треков)</div>
+                            <p class="text-xs text-rose-400 mt-1">Требуется 6 синглов. Огромный аванс, буст хайпа +35% и x2.6 к стримам всех вошедших треков.</p>
+                        </div>
+                        <button onclick="createReleaseBundle('ALBUM', 6, 2.6)" id="btn-craft-album" class="goth-btn py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase text-white">
+                            Дропнуть Альбом (нужно 6 синглов)
+                        </button>
+                    </div>
+                </div>
+                <div id="bundles-list" class="mt-3 space-y-2"></div>
+            </div>
+
+            <!-- Released Tracks Feed -->
+            <div class="goth-card p-4 sm:p-5">
+                <h3 class="font-gothic text-base sm:text-lg font-black text-rose-100 mb-3">📊 Активные релизы на площадках</h3>
+                <div id="distro-tracks-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- 4. STORY CAMPAIGN TAB (8 CHAPTERS) -->
+        <section id="view-story" class="tab-view hidden space-y-4">
+            <div class="goth-card p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="font-gothic text-lg sm:text-xl font-black text-rose-100">📜 Путь в Андеграунде</h2>
+                        <p class="text-xs text-rose-400">8 сюжетных глав с выбором решений и крупными наградами</p>
+                    </div>
+                    <span id="story-progress-badge" class="px-3 py-1 rounded-full bg-red-950 border border-red-700/50 text-xs font-mono-tech font-bold text-rose-200">Глава 1/8</span>
+                </div>
+                <div id="story-chapters-container" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- 5. FEATS & ARTISTS TAB -->
+        <section id="view-feats" class="tab-view hidden space-y-4">
+            <div class="goth-card p-4 sm:p-5">
+                <div class="mb-4">
+                    <h2 class="font-gothic text-lg sm:text-xl font-black text-rose-100">🤝 Фиты и Личка Артистов</h2>
+                    <p class="text-xs text-rose-400">Набирай прослушивания, чтобы открывать новых исполнителей андеграунда — от <b>seik yshn</b> до <b>madk1d</b> и <b>CUPSIZE</b></p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div id="artists-list" class="lg:col-span-5 space-y-2"></div>
+                    <div id="artist-chat-panel" class="lg:col-span-7 rounded-2xl bg-black/70 border border-red-900/50 p-4 flex flex-col justify-between min-h-[340px]"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. TOURS & CONCERTS TAB -->
+        <section id="view-tours" class="tab-view hidden space-y-4">
+            <!-- Active Concert Hype Mini-game Modal/Card -->
+            <div id="concert-live-card" class="hidden goth-card p-5 border-red-500 text-center space-y-4">
+                <div class="text-xs uppercase tracking-widest text-red-400 font-bold">🔴 ПРЯМОЙ ЭФИР С КОНЦЕРТА</div>
+                <h3 id="concert-venue-title" class="font-gothic text-xl font-black text-white">Площадка</h3>
+                <p class="text-xs text-rose-300">Тапай по кнопке мошпита, чтобы раскачать толпу и забрать максимальную кассу!</p>
+                <div class="max-w-md mx-auto">
+                    <div class="flex justify-between text-xs font-mono-tech mb-1">
+                        <span>Энергия слэма</span>
+                        <span id="concert-hype-val" class="text-red-400 font-bold">0%</span>
+                    </div>
+                    <div class="w-full h-4 rounded-full bg-black border border-red-800 overflow-hidden">
+                        <div id="concert-hype-bar" class="h-full bg-gradient-to-r from-red-800 via-red-500 to-rose-300 w-0 transition-all duration-75"></div>
+                    </div>
+                </div>
+                <button onclick="tapConcertMoshpit()" class="goth-btn w-full max-w-sm py-5 rounded-2xl font-black text-base uppercase tracking-wider text-white active:scale-95">
+                    🤘 РАСКАЧАТЬ СЛЭМ! (+ЭНЕРГИЯ)
+                </button>
+                <div class="text-xs font-mono-tech text-rose-400">Осталось: <b id="concert-timer">8.0</b> сек</div>
+            </div>
+
+            <div class="goth-card p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-gothic text-lg sm:text-xl font-black text-rose-100">🏟️ Концертные Площадки и Туры</h2>
+                        <p class="text-xs text-rose-400">Набирай фанатов и прокачивай шмот, чтобы увеличивать сборы с билетов</p>
+                    </div>
+                    <div class="text-xs font-mono-tech bg-black/60 px-3 py-1.5 rounded-xl border border-red-900/50">
+                        Бонус образа: <b id="tour-outfit-bonus" class="text-red-400">x1.0</b>
+                    </div>
+                </div>
+                <div id="venues-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- 7. EQUIPMENT & LOCATIONS SHOP TAB -->
+        <section id="view-shop" class="tab-view hidden space-y-4">
+            <div class="goth-card p-4 sm:p-5">
+                <div class="mb-3">
+                    <h2 class="font-gothic text-lg sm:text-xl font-black text-rose-100">🎛️ Студийный Шоп и Локации</h2>
+                    <p class="text-xs text-rose-400">Каждая покупка повышает качество звука и общий <b>множитель охвата слушателей</b></p>
+                </div>
+
+                <!-- 5 Shop Sub-tabs -->
+                <div class="flex overflow-x-auto no-scrollbar gap-1.5 pb-3 mb-3 border-b border-red-950">
+                    <button onclick="selectShopCategory('mic')" id="shop-cat-mic" class="shop-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">🎤 Микрофоны (10)</button>
+                    <button onclick="selectShopCategory('interface')" id="shop-cat-interface" class="shop-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">🎚️ Аудиокарты (10)</button>
+                    <button onclick="selectShopCategory('pc')" id="shop-cat-pc" class="shop-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">💻 ПК / Ноуты (8)</button>
+                    <button onclick="selectShopCategory('location')" id="shop-cat-location" class="shop-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">🏚️ Локации (8)</button>
+                    <button onclick="selectShopCategory('acoustic')" id="shop-cat-acoustic" class="shop-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">🧱 Акустика (6)</button>
+                </div>
+
+                <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- 8. OUTFIT / GOTH APPAREL TAB -->
+        <section id="view-outfit" class="tab-view hidden space-y-4">
+            <div class="goth-card p-4 sm:p-5">
+                <div class="mb-4">
+                    <h2 class="font-gothic text-lg sm:text-xl font-black text-rose-100">🦇 Нефорский и Архивный Шмот</h2>
+                    <p class="text-xs text-rose-400">Уникальный лук притягивает больше фанатов с релизов и умножает выручку на концертах</p>
+                </div>
+                <div id="outfits-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- 9. UNDERGROUND CHART TAB -->
+        <section id="view-chart" class="tab-view hidden space-y-4">
+            <div class="goth-card p-4 sm:p-5">
+                <div class="mb-4">
+                    <h2 class="font-gothic text-lg sm:text-xl font-black text-rose-100">🏆 Топ-10 Чарт Андеграунда</h2>
+                    <p class="text-xs text-rose-400">Обойди главных игроков сцены по суммарным прослушиваниям и займи 1-е место</p>
+                </div>
+                <div id="chart-leaderboard" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- 10. PROFILE & DISCOGRAPHY TAB -->
+        <section id="view-profile" class="tab-view hidden space-y-4">
+            <div class="goth-card p-4 sm:p-5 space-y-5">
+                <!-- Banner & Avatar Header -->
+                <div class="relative rounded-2xl overflow-hidden border border-red-900/60 bg-gradient-to-r from-[#1f050b] via-[#360813] to-[#120307] p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row items-center gap-4">
+                        <div id="profile-avatar-large" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-red-500 bg-black/80 shrink-0 shadow-[0_0_25px_rgba(220,20,60,0.45)]"></div>
+                        <div class="flex-1 text-center sm:text-left">
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <h2 id="profile-display-name" class="font-gothic text-2xl font-black text-white">L1K0TAB</h2>
+                                <span id="profile-verified-badge" class="hidden px-2 py-0.5 rounded-full bg-red-600/30 border border-red-500 text-[10px] font-bold text-red-300">✦ VERIFIED</span>
+                            </div>
+                            <p id="profile-rank-subtitle" class="text-xs text-red-400 font-bold mt-0.5">Статус: Подъездный MC</p>
+                            <p id="profile-gear-summary" class="text-[11px] text-rose-300/75 mt-1">Локация: Холодный подъезд • Лук: Спортивки с рынка</p>
+                        </div>
+                    </div>
+
+                    <!-- Edit Nickname & Upload Photo -->
+                    <div class="mt-4 pt-4 border-t border-red-900/40 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-rose-300/80 mb-1">Сменить никнейм</label>
+                            <div class="flex gap-2">
+                                <input id="profile-nick-input" type="text" maxlength="22" class="flex-1 px-3 py-2 rounded-xl bg-black/75 border border-red-800/60 text-xs font-bold text-white focus:outline-none focus:border-red-500">
+                                <button onclick="saveProfileNickname()" class="goth-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white">Сохранить</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-rose-300/80 mb-1">Загрузить своё фото аватарки</label>
+                            <label class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-black/75 border border-dashed border-red-700/70 text-xs font-bold text-rose-200 cursor-pointer hover:border-red-400 transition">
+                                <span>📁 Выбрать картинку с устройства</span>
+                                <input type="file" accept="image/*" onchange="handleCustomAvatarUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 8 Gothic SVG Avatars -->
+                    <div class="mt-4">
+                        <div class="text-[10px] uppercase tracking-wider text-rose-300/80 mb-2">Или выбери готик-иконку</div>
+                        <div id="profile-avatars-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- Career Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-tech">
+                    <div class="p-3 rounded-xl bg-black/60 border border-red-950">
+                        <div class="text-[10px] text-rose-400">Всего стримов</div>
+                        <div id="stat-total-streams" class="text-sm sm:text-base font-black text-white mt-0.5">0</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-black/60 border border-red-950">
+                        <div class="text-[10px] text-rose-400">Фанатов</div>
+                        <div id="stat-total-fans" class="text-sm sm:text-base font-black text-red-400 mt-0.5">0</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-black/60 border border-red-950">
+                        <div class="text-[10px] text-rose-400">Выпущено треков</div>
+                        <div id="stat-total-tracks" class="text-sm sm:text-base font-black text-rose-200 mt-0.5">0</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-black/60 border border-red-950">
+                        <div class="text-[10px] text-rose-400">Охват студии</div>
+                        <div id="stat-reach-mult" class="text-sm sm:text-base font-black text-emerald-400 mt-0.5">x1.0</div>
+                    </div>
+                </div>
+
+                <!-- Full Discography -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="font-gothic text-base font-black text-rose-100">🎵 Полная дискография</h3>
+                        <button onclick="resetGameProgress()" class="text-[11px] text-red-500/80 hover:text-red-400 underline">Сбросить сохранение</button>
+                    </div>
+                    <div id="profile-discography-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ==================== 1. GOTHIC SVG AVATARS ====================
+        const GOTH_AVATARS = [
+            {
+                name: 'Кровавая бабочка',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#120408"/><path d="M50 48 C35 20, 10 25, 18 48 C10 65, 32 78, 48 56 Z" fill="#dc143c"/><path d="M50 48 C65 20, 90 25, 82 48 C90 65, 68 78, 52 56 Z" fill="#99001f"/><rect x="48" y="34" width="4" height="32" rx="2" fill="#ffe4e6"/><path d="M48 34 L40 22 M52 34 L60 22" stroke="#fda4af" stroke-width="2"/></svg>`
+            },
+            {
+                name: 'Готический крест †',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#0c0204"/><circle cx="50" cy="50" r="36" fill="none" stroke="#881337" stroke-width="2" stroke-dasharray="4 4"/><path d="M46 16 H54 V38 H74 V46 H54 V84 H46 V46 H26 V38 H46 Z" fill="#e11d48"/></svg>`
+            },
+            {
+                name: 'Аниме взгляд',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#140307"/><path d="M15 50 Q50 22 85 50 Q50 78 15 50 Z" fill="#fff1f2"/><circle cx="50" cy="50" r="16" fill="#be123c"/><circle cx="50" cy="50" r="7" fill="#090204"/><circle cx="44" cy="44" r="4" fill="#ffffff"/><path d="M35 64 L32 82 M65 65 L68 85" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/></svg>`
+            },
+            {
+                name: 'Паутина #emodistrict',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#090204"/><g stroke="#be123c" stroke-width="1.8" fill="none"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/><line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="50" x2="100" y2="50"/><circle cx="50" cy="50" r="15"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="44"/></g></svg>`
+            },
+            {
+                name: 'Хром-череп',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#110408"/><path d="M30 45 C30 25, 70 25, 70 45 C70 57, 63 62, 62 72 H38 C37 62, 30 57, 30 45 Z" fill="#fecdd3"/><circle cx="41" cy="46" r="6" fill="#090204"/><circle cx="59" cy="46" r="6" fill="#090204"/><path d="M44 64 V72 M50 64 V72 M56 64 V72" stroke="#090204" stroke-width="2.5"/></svg>`
+            },
+            {
+                name: 'Слезы из крови',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#130306"/><path d="M50 20 C50 20, 26 52, 26 66 C26 79, 37 88, 50 88 C63 88, 74 79, 74 66 C74 52, 50 20, 50 20 Z" fill="#dc143c"/><path d="M40 58 C38 66, 42 74, 48 76" stroke="#fda4af" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
+            },
+            {
+                name: 'Кибер-катана',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#0b0205"/><line x1="20" y1="80" x2="82" y2="18" stroke="#ffe4e6" stroke-width="5" stroke-linecap="round"/><line x1="30" y1="58" x2="44" y2="72" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/><circle cx="72" cy="68" r="10" fill="none" stroke="#be123c" stroke-width="2.5"/></svg>`
+            },
+            {
+                name: 'Звезда андеграунда',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#150308"/><polygon points="50,12 60,40 90,50 60,60 50,88 40,60 10,50 40,40" fill="#e11d48"/><circle cx="50" cy="50" r="7" fill="#050203"/></svg>`
+            }
+        ];
+
+        // ==================== 2. SOUNDCLOUD GENRES & REAL BEATMAKERS ====================
+        const BEAT_STYLES = [
+            {
+                id: 'maoricore',
+                name: 'Маорикор',
+                producer: 'гуфани244',
+                tag: '(prod. гуфани244)',
+                bpm: 158,
+                mult: 1.25,
+                fanMult: 1.3,
+                desc: 'Перегруженный бас, глитч-снейры и тревожный лид',
+                targets: [65, 88, 45, 90],
+                notes: [130.81, 155.56, 174.61, 196.00, 155.56]
+            },
+            {
+                id: 'archivecore',
+                name: 'Архивкор',
+                producer: 'янгслэш',
+                tag: '(prod. янгслэш)',
+                bpm: 146,
+                mult: 1.35,
+                fanMult: 1.35,
+                desc: 'Холодные арпеджио, хрустальные хэты и саб-бас',
+                targets: [75, 72, 68, 82],
+                notes: [220.00, 261.63, 329.63, 293.66, 246.94]
+            },
+            {
+                id: 'swag_jugg',
+                name: 'Свэг / Джугг-трэп',
+                producer: 'канью свэг',
+                tag: '(prod. канью свэг)',
+                bpm: 140,
+                mult: 1.45,
+                fanMult: 1.25,
+                desc: 'Качающий джугг-грув и жирные 808-е удары',
+                targets: [55, 92, 35, 88],
+                notes: [110.00, 110.00, 130.81, 146.83, 98.00]
+            },
+            {
+                id: 'crycore_dhemp',
+                name: 'Dark Hexd / Crycore ★',
+                producer: 'dhempisclawsy',
+                tag: '(prod. dhempisclawsy)',
+                bpm: 164,
+                mult: 1.65,
+                fanMult: 1.75,
+                featured: true,
+                desc: 'Фирменный тёмный перегруз, дисторшн-синты и слёзы в миксе',
+                targets: [82, 90, 74, 94],
+                notes: [146.83, 155.56, 220.00, 207.65, 146.83]
+            },
+            {
+                id: 'sigilkore',
+                name: 'Хексд / Сигилкор',
+                producer: 'rgf',
+                tag: '(prod. rgf)',
+                bpm: 170,
+                mult: 1.5,
+                fanMult: 1.55,
+                desc: 'Ускоренный биткраш, оккультные колокола и жесткий лимитер',
+                targets: [85, 80, 60, 95],
+                notes: [164.81, 196.00, 246.94, 164.81, 155.56]
+            },
+            {
+                id: 'hyper_rage',
+                name: 'Гипер-рейдж',
+                producer: 'trgc & clayco',
+                tag: '(prod. trgc & clayco)',
+                bpm: 152,
+                mult: 1.6,
+                fanMult: 1.45,
+                desc: 'Кислотные пилы, стадионный драйв и взрывной дроп',
+                targets: [70, 86, 50, 92],
+                notes: [130.81, 196.00, 261.63, 246.94, 196.00]
+            },
+            {
+                id: 'emo_cloud',
+                name: 'Эмо-клауд',
+                producer: 'whitearmor type',
+                tag: '(prod. whitearmor type)',
+                bpm: 128,
+                mult: 1.4,
+                fanMult: 1.6,
+                desc: 'Атмосферные пэды, глубокий реверб и ночная меланхолия',
+                targets: [88, 62, 85, 74],
+                notes: [261.63, 329.63, 392.00, 493.88, 392.00]
+            }
+        ];
+
+        const TRACK_IDEAS = [
+            'кровавый рассвет', 'нефорский вайб', 'тени подъезда', 'слезы на рике',
+            'пустой вокзал', 'черная бабочка', 'ночной скайп', 'бессонница 4 утра',
+            'хром и боль', 'последний билет', 'сердце из льда', 'андеграунд навсегда'
+        ];
+
+        // ==================== 3. PLATFORMS (GENEROUS PAYOUT ECONOMY) ====================
+        const PLATFORMS = [
+            { id: 'soundcloud', name: 'SoundCloud', icon: '☁️', reqFans: 0, payMult: 1.35, fanConv: 0.16, desc: 'Родная сцена • Быстрый набор первых фанатов' },
+            { id: 'vk', name: 'VK Музыка', icon: '🔵', reqFans: 350, payMult: 1.85, fanConv: 0.12, desc: 'Репосты в пабликах и рост монетизации' },
+            { id: 'yandex', name: 'Яндекс Музыка', icon: '🟡', reqFans: 2500, payMult: 2.5, fanConv: 0.10, desc: 'Алгоритмы Моей Волны приносят стабильный кэш' },
+            { id: 'spotify', name: 'Spotify / Apple Music', icon: '🟢', reqFans: 12000, payMult: 3.6, fanConv: 0.09, desc: 'Мировой стриминг и максимальные роялти' }
+        ];
+
+        // ==================== 4. SHOP DATA (5 CATEGORIES) ====================
+        const SHOP_DB = {
+            mic: [
+                { name: 'Гарнитура от телефона', cost: 0, quality: 1.0, reach: 1.0, desc: 'Пишешь прямо в провод у рта' },
+                { name: 'BM-800 с AliExpress', cost: 2500, quality: 1.15, reach: 1.1, desc: 'Первый конденсаторный микрофон' },
+                { name: 'Fifine K669', cost: 6500, quality: 1.3, reach: 1.2, desc: 'Чище верха, меньше шума' },
+                { name: 'HyperX QuadCast S', cost: 16000, quality: 1.48, reach: 1.35, desc: 'Стильная красная подсветка в кадре' },
+                { name: 'Audio-Technica AT2020', cost: 32000, quality: 1.68, reach: 1.5, desc: 'Классика домашнего андеграунда' },
+                { name: 'Rode NT1-A', cost: 65000, quality: 1.9, reach: 1.7, desc: 'Кристальная детальность вокала' },
+                { name: 'Shure SM7B', cost: 135000, quality: 2.15, reach: 1.95, desc: 'Легенда рэпа и перегруженного флоу' },
+                { name: 'Neumann TLM 103', cost: 280000, quality: 2.45, reach: 2.25, desc: 'Студийный стандарт больших артистов' },
+                { name: 'Neumann U87 Ai', cost: 620000, quality: 2.85, reach: 2.6, desc: 'Бархатный жирный тембр из коробки' },
+                { name: 'Sony C-800G', cost: 1400000, quality: 3.4, reach: 3.1, desc: 'Святой Грааль хип-хоп индустрии' }
+            ],
+            interface: [
+                { name: 'Встроенная Realtek', cost: 0, quality: 1.0, reach: 1.0, desc: 'Фоновый гул и задержка 40 мс' },
+                { name: 'Behringer UM2', cost: 4000, quality: 1.15, reach: 1.1, desc: 'Базовый фантом 48V' },
+                { name: 'Steinberg UR12', cost: 11000, quality: 1.32, reach: 1.22, desc: 'Надёжный металлический корпус' },
+                { name: 'Focusrite Scarlett 2i2', cost: 24000, quality: 1.5, reach: 1.38, desc: 'Красная классика всех спален' },
+                { name: 'Audient iD14 MKII', cost: 48000, quality: 1.72, reach: 1.55, desc: 'Консольные преампы высокого класса' },
+                { name: 'SSL 2+', cost: 85000, quality: 1.95, reach: 1.75, desc: 'Кнопка 4K для аналогового окраса' },
+                { name: 'Universal Audio Volt 476', cost: 150000, quality: 2.2, reach: 2.0, desc: 'Встроенный компрессор 1176' },
+                { name: 'RME Babyface Pro FS', cost: 310000, quality: 2.55, reach: 2.3, desc: 'Немецкая точность и нулевая задержка' },
+                { name: 'UA Apollo Twin X Quad', cost: 580000, quality: 2.95, reach: 2.7, desc: 'Автотюн в реальном времени без лагов' },
+                { name: 'Prism Sound Lyra 2', cost: 1250000, quality: 3.4, reach: 3.15, desc: 'Мастеринг-уровень конвертеров' }
+            ],
+            pc: [
+                { name: 'Старый ноут на Celeron', cost: 0, quality: 1.0, reach: 1.0, desc: 'FL Studio трещит на 3 дорожках' },
+                { name: 'Б/У офисник на i3', cost: 14000, quality: 1.2, reach: 1.15, desc: 'Уже можно вешать Serum и FabFilter' },
+                { name: 'Игровой ноут GTX 1650', cost: 45000, quality: 1.45, reach: 1.35, desc: 'Тянет тяжёлые проекты и монтаж клипов' },
+                { name: 'Кастом ПК Ryzen 5 + 32GB', cost: 95000, quality: 1.75, reach: 1.6, desc: 'Никаких фризов при рендере' },
+                { name: 'MacBook Air M2', cost: 185000, quality: 2.1, reach: 1.9, desc: 'Пишешь демки прямо в туре' },
+                { name: 'MacBook Pro 16 M3 Pro', cost: 390000, quality: 2.5, reach: 2.25, desc: 'Мобильная студия топ-продюсера' },
+                { name: 'Кастом i9-14900K + 128GB', cost: 750000, quality: 2.95, reach: 2.65, desc: 'Молниеносный рендер альбомов' },
+                { name: 'Mac Studio M2 Ultra', cost: 1500000, quality: 3.5, reach: 3.2, desc: 'Абсолютная мощь для мейджор-лейбла' }
+            ],
+            location: [
+                { name: 'Холодный подъезд', cost: 0, quality: 1.0, reach: 1.0, desc: 'Бетонное эхо и соседи стучат по батарее' },
+                { name: 'Кладовка со старыми куртками', cost: 8000, quality: 1.25, reach: 1.2, desc: 'Зимние пуховики глушат лишний реверб' },
+                { name: 'Спальня с ковром на стене', cost: 28000, quality: 1.5, reach: 1.45, desc: 'Уютный домашний вайб' },
+                { name: 'Гараж на окраине', cost: 75000, quality: 1.8, reach: 1.75, desc: 'Можно орать в микрофон хоть всю ночь' },
+                { name: 'Арендованный подвал-студия', cost: 190000, quality: 2.2, reach: 2.1, desc: 'Неоновый свет и своя тусовка' },
+                { name: 'Лофт в центре города', cost: 450000, quality: 2.65, reach: 2.55, desc: 'Панорамные окна и топовый звук' },
+                { name: 'Загородный особняк-кэмп', cost: 980000, quality: 3.15, reach: 3.05, desc: 'Пишешь альбомы с лучшими битмарями' },
+                { name: 'VIP-суперстудия в Москва-Сити', cost: 2200000, quality: 3.8, reach: 3.7, desc: 'Вид на облака и статус легенды' }
+            ],
+            acoustic: [
+                { name: 'Голые стены', cost: 0, quality: 1.0, reach: 1.0, desc: 'Звонкое эхо комнаты' },
+                { name: 'Яичные лотки на скотче', cost: 3500, quality: 1.2, reach: 1.15, desc: 'Дедовский метод андеграунда' },
+                { name: 'Акустический поролон «Пирамидка»', cost: 18000, quality: 1.45, reach: 1.35, desc: 'Убирает порхающее эхо' },
+                { name: 'Басовые ловушки по углам', cost: 55000, quality: 1.75, reach: 1.6, desc: 'Читаемый низ и плотный 808-й' },
+                { name: 'Вокальная кабинка IsoVox', cost: 160000, quality: 2.15, reach: 1.95, desc: 'Полная изоляция от внешнего мира' },
+                { name: 'Комната в комнате (Плавающий пол)', cost: 480000, quality: 2.7, reach: 2.4, desc: 'Абсолютная тишина мирового уровня' }
+            ]
+        };
+
+        // ==================== 5. GOTH / ARCHIVE OUTFITS ====================
+        const OUTFITS_DB = [
+            { name: 'Спортивки с рынка', cost: 0, fanMult: 1.0, tourMult: 1.0, desc: 'Базовый прикид с района' },
+            { name: 'Рваные джинсы + цепи с ВБ', cost: 5000, fanMult: 1.2, tourMult: 1.25, desc: 'Первые подписчики в тгк оценили лук' },
+            { name: 'Оверсайз зипка с крестами', cost: 18000, fanMult: 1.45, tourMult: 1.5, desc: 'Трушный вайб локальных тусовок' },
+            { name: 'Гриндерсы + косуха с шипами', cost: 48000, fanMult: 1.75, tourMult: 1.85, desc: 'Толпа в слэме сразу узнаёт своего' },
+            { name: 'Архивный сет Number (N)ine', cost: 120000, fanMult: 2.15, tourMult: 2.3, desc: 'Фэшн-эдиты в тиктоке набирают просмотры' },
+            { name: 'Balenciaga Trooper Boots + худи', cost: 290000, fanMult: 2.6, tourMult: 2.8, desc: 'Тяжёлый люкс новой школы' },
+            { name: 'Chrome Hearts кастом + серебро', cost: 680000, fanMult: 3.15, tourMult: 3.4, desc: 'Блеск крестов со сцены слепит первый ряд' },
+            { name: 'Тотал-лук Rick Owens (Geobasket)', cost: 1500000, fanMult: 3.8, tourMult: 4.2, desc: 'Икона готического андеграунда' }
+        ];
+
+        // ==================== 6. ARTISTS & FEATS LADDER ====================
+        const ARTISTS_DB = [
+            {
+                id: 'seik_yshn',
+                name: 'seik yshn',
+                reqStreams: 0,
+                style: 'Маорикор / Лоу-фай',
+                rewardMoney: 4500,
+                rewardFans: 280,
+                rewardStreams: 3500,
+                presetMsg: 'Йо, зацени мою демку, давай залетим на один грязный бит!',
+                replyMsg: 'Бро, звучит сыро и трушно! Закинул свой куплет, дропаем в саундклауд 🔥'
+            },
+            {
+                id: 'natemare',
+                name: 'natemare',
+                reqStreams: 12000,
+                style: 'Архивкор / Дарк',
+                rewardMoney: 14000,
+                rewardFans: 950,
+                rewardStreams: 14000,
+                presetMsg: 'Салют! Есть мрачный архив-тайп, твой флоу сюда встанет идеально.',
+                replyMsg: 'Слышал твои последние релизы, разнесли. Скидываю стемы, делаем мясо 🦇'
+            },
+            {
+                id: 'voits',
+                name: 'voits',
+                reqStreams: 45000,
+                style: 'Свэг / Джугг',
+                rewardMoney: 35000,
+                rewardFans: 2600,
+                rewardStreams: 42000,
+                presetMsg: 'Бро, давай сделаем совместку, чтобы раскачать лайвы!',
+                replyMsg: 'Уверенно идёшь! Записал парт с первого дубля, забирай на сведение ⚡'
+            },
+            {
+                id: 'platov',
+                name: 'platov',
+                reqStreams: 130000,
+                style: 'Хексд / Глитч',
+                rewardMoney: 80000,
+                rewardFans: 6500,
+                rewardStreams: 110000,
+                presetMsg: 'Привет! Собрал жёсткий перегруз-бит, нужен твой фирменный вайб.',
+                replyMsg: 'Это звучит как будущий хит из реков. Готов к дропу!'
+            },
+            {
+                id: 'haru_matsui',
+                name: 'haru matsui',
+                reqStreams: 350000,
+                style: 'Эмо-клауд / Аниме-эстетика',
+                rewardMoney: 185000,
+                rewardFans: 16000,
+                rewardStreams: 280000,
+                presetMsg: 'Йо, нашёл идеальный ночной синт, давай сделаем меланхоличный бэнгер.',
+                replyMsg: 'Мурашки по коже от припева... Мой парт уже на почте †'
+            },
+            {
+                id: 'onda_andar',
+                name: 'onda andar',
+                reqStreams: 900000,
+                style: 'Гипер-рейдж',
+                rewardMoney: 420000,
+                rewardFans: 38000,
+                rewardStreams: 680000,
+                presetMsg: 'Салют! Готовим пушку для слэма на больших площадках.',
+                replyMsg: 'Разъёб полный! Залы будут ходить ходуном под этот трек 🤘'
+            },
+            {
+                id: 'villian',
+                name: 'VILLIAN',
+                reqStreams: 2200000,
+                style: 'Тёмный Сигилкор',
+                rewardMoney: 950000,
+                rewardFans: 85000,
+                rewardStreams: 1600000,
+                presetMsg: 'Пора перевернуть игру. Залетаем на фит?',
+                replyMsg: 'Ты доказал свой уровень. Злодейский фит готов к релизу 🩸'
+            },
+            {
+                id: 'madk1d',
+                name: 'madk1d',
+                reqStreams: 5500000,
+                style: 'Новая волна / Топ-чарт',
+                rewardMoney: 2400000,
+                rewardFans: 210000,
+                rewardStreams: 4200000,
+                presetMsg: 'Легенда, давай сделаем главный фит этого года!',
+                replyMsg: 'Видел твои солдауты, уважаю! Записал лучший куплет, взрываем чарты 🚀'
+            },
+            {
+                id: 'cupsize',
+                name: 'CUPSIZE',
+                reqStreams: 14000000,
+                style: 'Культовый Андеграунд / Финал',
+                rewardMoney: 6000000,
+                rewardFans: 480000,
+                rewardStreams: 11000000,
+                presetMsg: 'Финальный босс-фит! Сделаем историю для всей сцены.',
+                replyMsg: 'Это будет культовый релиз на годы вперёд. Погнали забирать VK Stadium! 👑†'
+            }
+        ];
+
+        // ==================== 7. CONCERT VENUES (UP TO VK STADIUM) ====================
+        const VENUES_DB = [
+            { id: 'flat', name: 'Квартирник у друга', city: 'Твой район', reqFans: 50, basePay: 3500, fanGain: 90, cooldown: 25 },
+            { id: 'basement', name: 'Подвал «Чёрная Дыра»', city: 'Секретный адрес', reqFans: 400, basePay: 14000, fanGain: 320, cooldown: 35 },
+            { id: 'club_local', name: 'Клуб «Андеграунд»', city: 'Нижний Новгород', reqFans: 2000, basePay: 48000, fanGain: 1100, cooldown: 45 },
+            { id: 'aurora', name: 'Aurora Concert Hall', city: 'Санкт-Петербург', reqFans: 9000, basePay: 165000, fanGain: 3800, cooldown: 60 },
+            { id: 'izvestia', name: 'Известия Hall', city: 'Москва', reqFans: 32000, basePay: 480000, fanGain: 11000, cooldown: 75 },
+            { id: 'adrenaline', name: 'Base / Adrenaline Club', city: 'Москва', reqFans: 95000, basePay: 1350000, fanGain: 28000, cooldown: 90 },
+            { id: 'megasport', name: 'Дворец Спорта «Мегаспорт»', city: 'Москва', reqFans: 240000, basePay: 3600000, fanGain: 68000, cooldown: 110 },
+            { id: 'vk_stadium', name: 'VK STADIUM (СОЛДАУТ)', city: 'Москва • Финал Тура', reqFans: 500000, basePay: 9500000, fanGain: 160000, cooldown: 140 }
+        ];
+
+        // ==================== 8. 8-CHAPTER STORY CAMPAIGN ====================
+        const STORY_CHAPTERS = [
+            {
+                id: 1,
+                title: 'Глава I. Холодный подъезд и первая демка',
+                text: 'На улице минус, батарея едва греет, а в наушниках гудит тайп-бит от гуфани244. Пора записать самый первый трек и дропнуть его в SoundCloud.',
+                check: (s) => s.tracks.length >= 1,
+                reqText: 'Выпусти 1 трек на любую площадку',
+                choices: [
+                    { label: 'Скинуть ссылку всем друзьям в ЛС', money: 3500, fans: 180, hype: 15 },
+                    { label: 'Запостить загадочный сниппет с крестом †', money: 2500, fans: 260, hype: 20 }
+                ]
+            },
+            {
+                id: 2,
+                title: 'Глава II. Репост в #emodistrict',
+                text: 'Твой трек заметил админ крупного андеграунд-паблика! В комментариях спорят, кто это такой, а счётчик фанов начинает расти.',
+                check: (s) => s.totalFans >= 300,
+                reqText: 'Набери 300 фанатов',
+                choices: [
+                    { label: 'Ответить всем в комментах и дропнуть ещё', money: 9000, fans: 450, hype: 18 },
+                    { label: 'Сохранять загадочность и молчать', money: 12000, fans: 350, hype: 22 }
+                ]
+            },
+            {
+                id: 3,
+                title: 'Глава III. Первый фит с seik yshn',
+                text: 'Пора заявить о себе на сцене. Напиши seik yshn во вкладке «Фиты» и сделай первую совместку.',
+                check: (s) => s.completedFeats.includes('seik_yshn'),
+                reqText: 'Сделай фит с seik yshn',
+                choices: [
+                    { label: 'Залить фит на VK Музыку', money: 22000, fans: 1100, hype: 20 },
+                    { label: 'Сделать ночной стрим с разбором бита', money: 18000, fans: 1450, hype: 25 }
+                ]
+            },
+            {
+                id: 4,
+                title: 'Глава IV. Ночной сейшн с dhempisclawsy',
+                text: 'Легендарный продюсер dhempisclawsy скинул тебе эксклюзивный Crycore-бит с диким перегрузом. Запиши на нём бэнгер!',
+                check: (s) => s.tracks.some(t => t.styleId === 'crycore_dhemp'),
+                reqText: 'Выпусти трек на бит dhempisclawsy',
+                choices: [
+                    { label: 'Выкрутить бас на максимум в миксе', money: 55000, fans: 3200, hype: 25 },
+                    { label: 'Снять мрачный эдит в подъезде', money: 45000, fans: 4200, hype: 30 }
+                ]
+            },
+            {
+                id: 5,
+                title: 'Глава V. Первый слэм вживую',
+                text: 'Хватит сидеть дома — фанаты требуют лайв! Выступи хотя бы на 2 концертах во вкладке «Туры».',
+                check: (s) => s.concertsPlayed >= 2,
+                reqText: 'Отыграй 2 концерта',
+                choices: [
+                    { label: 'Прыгнуть со сцены в толпу (стейдждайвинг)', money: 110000, fans: 8500, hype: 30 },
+                    { label: 'Раздать автографы после шоу', money: 140000, fans: 6500, hype: 22 }
+                ]
+            },
+            {
+                id: 6,
+                title: 'Глава VI. Свой первый EP',
+                text: 'Твоя дискография растёт. Объедини 3 сингла в концептуальный мини-альбом (EP) во вкладке «Дропы».',
+                check: (s) => s.bundles.length >= 1,
+                reqText: 'Собери 1 EP или Альбом',
+                choices: [
+                    { label: 'Запустить таргет на обложку с бабочкой', money: 320000, fans: 22000, hype: 28 },
+                    { label: 'Устроить закрытое прослушивание для фанов', money: 260000, fans: 28000, hype: 35 }
+                ]
+            },
+            {
+                id: 7,
+                title: 'Глава VII. Признание новой волны',
+                text: 'Тебя слушают сотни тысяч человек. Открой и запиши фит с VILLIAN или madk1d!',
+                check: (s) => s.completedFeats.includes('villian') || s.completedFeats.includes('madk1d'),
+                reqText: 'Сделай фит с VILLIAN или madk1d',
+                choices: [
+                    { label: 'Анонсировать большой тур по стране', money: 950000, fans: 75000, hype: 35 },
+                    { label: 'Обновить студию и архивный гардероб', money: 1200000, fans: 60000, hype: 30 }
+                ]
+            },
+            {
+                id: 8,
+                title: 'Глава VIII. Финал: Солдаут VK STADIUM',
+                text: 'Тысячи фонариков в темноте, твоё имя скандирует огромный зал. Дай финальный концерт в VK STADIUM!',
+                check: (s) => s.vkStadiumDone === true,
+                reqText: 'Отыграй концерт в VK STADIUM',
+                choices: [
+                    { label: 'Стать Легендой Андеграунда †', money: 5000000, fans: 250000, hype: 50 }
+                ]
+            }
+        ];
+
+        // ==================== 9. TOP-10 CHART RIVALS ====================
+        const CHART_RIVALS = [
+            { name: 'CUPSIZE', streams: 16500000 },
+            { name: 'madk1d', streams: 7200000 },
+            { name: 'VILLIAN', streams: 3100000 },
+            { name: 'onda andar', streams: 1200000 },
+            { name: 'haru matsui', streams: 520000 },
+            { name: 'platov', streams: 210000 },
+            { name: 'voits', streams: 75000 },
+            { name: 'natemare', streams: 22000 },
+            { name: 'seik yshn', streams: 4500 }
+        ];
+
+        // ==================== 10. GAME STATE & SAVE SYSTEM ====================
+        const DEFAULT_STATE = {
+            artistName: 'L1K0TAB',
+            customNickSet: false,
+            avatarIndex: 0,
+            customAvatarDataUrl: null,
+            money: 1500,
+            totalFans: 0,
+            totalStreams: 0,
+            hype: 12,
+            selectedBeatId: 'maoricore',
+            selectedPlatformId: 'soundcloud',
+            selectedDropFormat: 'standard',
+            gear: {
+                mic: 0,
+                interface: 0,
+                pc: 0,
+                location: 0,
+                acoustic: 0,
+                outfit: 0
+            },
+            rawDemo: null,
+            mixedTrack: null,
+            tracks: [],
+            bundles: [],
+            completedStoryChapters: [],
+            completedFeats: [],
+            chatHistory: {},
+            activeChatArtistId: 'seik_yshn',
+            venueCooldowns: {},
+            concertsPlayed: 0,
+            vkStadiumDone: false,
+            legendShown: false
+        };
+
+        let gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        let hasExistingSave = false;
+
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem('l1k0tab_release_save_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    gameState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+                    gameState.gear = Object.assign({}, DEFAULT_STATE.gear, parsed.gear || {});
+                    hasExistingSave = true;
+                }
+            } catch (e) {
+                console.warn('Save load failed:', e);
+            }
+        }
+
+        function saveGame() {
+            try {
+                localStorage.setItem('l1k0tab_release_save_v1', JSON.stringify(gameState));
+            } catch (e) {
+                console.warn('Save write failed:', e);
+            }
+        }
+
+        function resetGameProgress() {
+            localStorage.removeItem('l1k0tab_release_save_v1');
+            gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            showToast('Прогресс сброшен. Начинаем с чистого листа †', 'crimson');
+            refreshAllUI();
+        }
+
+        // ==================== 11. WEB AUDIO SYNTHESIZER ====================
+        let audioCtx = null;
+        let beatLoopTimer = null;
+        let isBeatPlaying = false;
+        let ambientTimer = null;
+        let isAmbientPlaying = false;
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSynthHit(freq = 220, type = 'triangle', duration = 0.14, gainVal = 0.15) {
+            try {
+                ensureAudioCtx();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq * 0.45), audioCtx.currentTime + duration);
+
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playBeatStep(style, step) {
+            try {
+                ensureAudioCtx();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+
+                // 808 Kick / Bass on steps 0, 3, 6
+                if (step % 4 === 0 || step === 3 || step === 6) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = style.id === 'crycore_dhemp' || style.id === 'maoricore' ? 'sawtooth' : 'sine';
+                    osc.frequency.setValueAtTime(115, now);
+                    osc.frequency.exponentialRampToValueAtTime(36, now + 0.18);
+                    gain.gain.setValueAtTime(0.24, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.23);
+                }
+
+                // Snare / Clap on steps 2, 6
+                if (step % 4 === 2) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
+                }
+
+                // Dark Underground Melody
+                const noteFreq = style.notes[step % style.notes.length];
+                const melOsc = audioCtx.createOscillator();
+                const melGain = audioCtx.createGain();
+                melOsc.type = style.id === 'emo_cloud' ? 'sine' : (style.featured ? 'sawtooth' : 'triangle');
+                melOsc.frequency.setValueAtTime(noteFreq, now);
+                melGain.gain.setValueAtTime(0.075, now);
+                melGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                melOsc.connect(melGain);
+                melGain.connect(audioCtx.destination);
+                melOsc.start(now);
+                melOsc.stop(now + 0.21);
+            } catch (e) {}
+        }
+
+        function startBeatLoop(styleId) {
+            stopBeatLoop();
+            const style = BEAT_STYLES.find(b => b.id === styleId) || BEAT_STYLES[0];
+            isBeatPlaying = true;
+            let step = 0;
+            const intervalMs = Math.round((60 / style.bpm / 2) * 1000);
+            playBeatStep(style, step++);
+            beatLoopTimer = setInterval(() => {
+                playBeatStep(style, step++);
+            }, intervalMs);
+            updateBeatButtonsText();
+        }
+
+        function stopBeatLoop() {
+            if (beatLoopTimer) {
+                clearInterval(beatLoopTimer);
+                beatLoopTimer = null;
+            }
+            isBeatPlaying = false;
+            updateBeatButtonsText();
+        }
+
+        function previewCurrentBeat() {
+            if (isBeatPlaying) {
+                stopBeatLoop();
+            } else {
+                startBeatLoop(gameState.selectedBeatId);
+            }
+        }
+
+        function previewSpecificBeat(styleId) {
+            if (isBeatPlaying) {
+                stopBeatLoop();
+            } else {
+                startBeatLoop(styleId);
+                setTimeout(() => {
+                    if (!isRecordingActive) stopBeatLoop();
+                }, 5000);
+            }
+        }
+
+        function updateBeatButtonsText() {
+            const btn = document.getElementById('btn-beat-preview');
+            if (btn) {
+                btn.textContent = isBeatPlaying ? '⏹ Стоп бит' : '▶ Слушать тайп-бит';
+            }
+        }
+
+        function toggleAmbientSynth() {
+            const btn = document.getElementById('splash-ambient-btn');
+            if (isAmbientPlaying) {
+                clearInterval(ambientTimer);
+                ambientTimer = null;
+                isAmbientPlaying = false;
+                if (btn) btn.textContent = '🔇 Эмбиент';
+            } else {
+                ensureAudioCtx();
+                isAmbientPlaying = true;
+                if (btn) btn.textContent = '🔊 Эмбиент ВКЛ';
+                const droneNotes = [110, 130.81, 146.83, 164.81];
+                let idx = 0;
+                playSynthHit(droneNotes[0], 'sine', 1.4, 0.08);
+                ambientTimer = setInterval(() => {
+                    idx = (idx + 1) % droneNotes.length;
+                    playSynthHit(droneNotes[idx], 'sine', 1.5, 0.07);
+                }, 1600);
+            }
+        }
+
+        // ==================== 12. MULTIPLIERS & FORMATTING ====================
+        function fmtNum(n) {
+            n = Math.floor(n || 0);
+            if (n >= 1000000) return (n / 1000000).toFixed(2).replace(/\.00$/, '') + 'M';
+            if (n >= 10000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+            return n.toLocaleString('ru-RU');
+        }
+
+        function fmtRub(n) {
+            return Math.floor(n || 0).toLocaleString('ru-RU') + ' ₽';
+        }
+
+        function getReachMultiplier() {
+            const micR = SHOP_DB.mic[gameState.gear.mic].reach;
+            const intR = SHOP_DB.interface[gameState.gear.interface].reach;
+            const pcR = SHOP_DB.pc[gameState.gear.pc].reach;
+            const locR = SHOP_DB.location[gameState.gear.location].reach;
+            const acR = SHOP_DB.acoustic[gameState.gear.acoustic].reach;
+            return +(micR * intR * pcR * locR * acR).toFixed(2);
+        }
+
+        function getQualityMultiplier() {
+            const micQ = SHOP_DB.mic[gameState.gear.mic].quality;
+            const intQ = SHOP_DB.interface[gameState.gear.interface].quality;
+            const pcQ = SHOP_DB.pc[gameState.gear.pc].quality;
+            const locQ = SHOP_DB.location[gameState.gear.location].quality;
+            const acQ = SHOP_DB.acoustic[gameState.gear.acoustic].quality;
+            return +(micQ * intQ * pcQ * locQ * acQ).toFixed(2);
+        }
+
+        function getOutfitBonuses() {
+            return OUTFITS_DB[gameState.gear.outfit] || OUTFITS_DB[0];
+        }
+
+        function getRankTitle() {
+            const f = gameState.totalFans;
+            if (f >= 500000) return 'Легенда Андеграунда †';
+            if (f >= 150000) return 'Хедлайнер Туров';
+            if (f >= 50000) return 'Звезда SoundCloud';
+            if (f >= 12000) return 'Герой Реков';
+            if (f >= 2500) return 'Локальный Кумир';
+            if (f >= 400) return 'Андеграунд Фрешмен';
+            return 'Подъездный MC';
+        }
+
+        function getAvatarHtml(idx = gameState.avatarIndex, customUrl = gameState.customAvatarDataUrl) {
+            if (customUrl) {
+                return `<img src="${customUrl}" alt="avatar" class="w-full h-full object-cover">`;
+            }
+            const item = GOTH_AVATARS[idx] || GOTH_AVATARS[0];
+            return item.svg;
+        }
+
+        // ==================== 13. SPLASH SCREEN & BUTTERFLIES ====================
+        function spawnButterflies() {
+            const layer = document.getElementById('butterflies-layer');
+            if (!layer) return;
+            layer.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const el = document.createElement('div');
+                el.className = 'butterfly-particle text-base sm:text-lg';
+                el.textContent = i % 3 === 0 ? '†' : '🦋';
+                el.style.left = (6 + Math.random() * 88) + 'vw';
+                el.style.animationDuration = (11 + Math.random() * 11) + 's';
+                el.style.animationDelay = (-Math.random() * 14) + 's';
+                layer.appendChild(el);
+            }
+        }
+
+        function setupSplashScreen() {
+            const input = document.getElementById('splash-nick-input');
+            if (input) input.value = gameState.artistName;
+
+            const grid = document.getElementById('splash-avatars');
+            if (!grid) return;
+            grid.innerHTML = GOTH_AVATARS.map((av, idx) => `
+                <button onclick="selectSplashAvatar(${idx})" id="splash-av-${idx}"
+                    class="w-12 h-12 mx-auto rounded-xl overflow-hidden border-2 transition ${gameState.avatarIndex === idx ? 'border-red-500 scale-105 shadow-[0_0_12px_rgba(220,20,60,0.8)]' : 'border-red-950 opacity-70 hover:opacity-100'}">
+                    ${av.svg}
+                </button>
+            `).join('');
+        }
+
+        function selectSplashAvatar(idx) {
+            gameState.avatarIndex = idx;
+            gameState.customAvatarDataUrl = null;
+            setupSplashScreen();
+        }
+
+        function enterGameFromSplash() {
+            const input = document.getElementById('splash-nick-input');
+            if (input && input.value.trim()) {
+                gameState.artistName = input.value.trim().slice(0, 22);
+                gameState.customNickSet = true;
+            }
+            if (isAmbientPlaying) {
+                toggleAmbientSynth();
+            }
+            saveGame();
+            document.getElementById('splash-screen').classList.add('hidden');
+            refreshAllUI();
+            showToast(`Добро пожаловать в андеграунд, ${gameState.artistName} †`, 'crimson');
+        }
+
+        // ==================== 14. TOAST NOTIFICATIONS ====================
+        function showToast(msg, tone = 'crimson') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const borderCls = tone === 'emerald' ? 'border-emerald-500/70 text-emerald-200' : 'border-red-500/70 text-rose-100';
+            toast.className = `goth-card px-3.5 py-2.5 text-xs font-bold shadow-2xl border ${borderCls} transition-all duration-300`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== 15. TAB NAVIGATION ====================
+        let currentTab = 'studio';
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('view-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-red-700', 'text-white', 'shadow-[0_0_15px_rgba(220,20,60,0.5)]');
+                btn.classList.add('bg-black/60', 'text-rose-300/80', 'border', 'border-red-950');
+            });
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-black/60', 'text-rose-300/80', 'border', 'border-red-950');
+                activeBtn.classList.add('bg-red-700', 'text-white', 'shadow-[0_0_15px_rgba(220,20,60,0.5)]');
+            }
+
+            if (tabId === 'mix') renderMixTab();
+            if (tabId === 'distro') renderDistroTab();
+            if (tabId === 'story') renderStoryTab();
+            if (tabId === 'feats') renderFeatsTab();
+            if (tabId === 'tours') renderToursTab();
+            if (tabId === 'shop') renderShopTab();
+            if (tabId === 'outfit') renderOutfitTab();
+            if (tabId === 'chart') renderChartTab();
+            if (tabId === 'profile') renderProfileTab();
+        }
+
+        // ==================== 16. STUDIO & OSU! TAP CIRCLES ====================
+        let isRecordingActive = false;
+        let recScore = 0;
+        let recCombo = 0;
+        let recMaxCombo = 0;
+        let recHits = 0;
+        let recTotalCircles = 0;
+        let recSpawnTimer = null;
+        let recProgressTimer = null;
+        const ADLIBS = ['СКРР!', 'L1K0TAB!', '†', 'ПАУ!', 'ВАЙБ!', 'КРОВЬ!', 'СЛЭМ!'];
+
+        function randomizeTrackTitle() {
+            const idea = TRACK_IDEAS[Math.floor(Math.random() * TRACK_IDEAS.length)];
+            document.getElementById('track-title-input').value = idea;
+        }
+
+        function renderBeatAndProducerSelectors() {
+            const grid = document.getElementById('beat-selector-grid');
+            if (!grid) return;
+            grid.innerHTML = BEAT_STYLES.map(b => {
+                const selected = gameState.selectedBeatId === b.id;
+                return `
+                    <div onclick="selectBeatStyle('${b.id}')"
+                        class="p-3 rounded-xl border cursor-pointer transition text-left ${selected ? 'bg-red-950/85 border-red-500 shadow-[0_0_16px_rgba(220,20,60,0.35)]' : 'bg-black/65 border-red-950 hover:border-red-800'}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-black text-xs ${b.featured ? 'text-red-300' : 'text-rose-100'}">${b.name}</span>
+                            <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-black/70 text-red-400">${b.bpm} BPM</span>
+                        </div>
+                        <div class="text-[11px] font-bold text-rose-400 mt-0.5">prod. ${b.producer}</div>
+                        <p class="text-[10px] text-rose-300/70 mt-1 line-clamp-2">${b.desc}</p>
+                        <div class="mt-2 flex items-center justify-between text-[10px] font-mono-tech text-emerald-400">
+                            <span>Доход x${b.mult}</span>
+                            <span>Фаны x${b.fanMult}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const loc = SHOP_DB.location[gameState.gear.location];
+            const locLabel = document.getElementById('studio-location-label');
+            if (locLabel && loc) {
+                locLabel.textContent = `Локация: ${loc.name} (${loc.desc})`;
+            }
+        }
+
+        function selectBeatStyle(id) {
+            if (isRecordingActive) return;
+            gameState.selectedBeatId = id;
+            renderBeatAndProducerSelectors();
+            if (isBeatPlaying) startBeatLoop(id);
+        }
+
+        function startRecordingSession() {
+            if (isRecordingActive) return;
+            ensureAudioCtx();
+            isRecordingActive = true;
+            recScore = 0;
+            recCombo = 0;
+            recMaxCombo = 0;
+            recHits = 0;
+            recTotalCircles = 0;
+
+            document.getElementById('rec-idle-overlay').classList.add('hidden');
+            document.getElementById('osu-circles-layer').innerHTML = '';
+            document.getElementById('rec-combo').textContent = '0x';
+            document.getElementById('rec-score').textContent = '0';
+            document.getElementById('rec-status-text').textContent = '🔴 ЗАПИСЬ ИДЁТ — ТАПАЙ КРУЖОЧКИ!';
+
+            startBeatLoop(gameState.selectedBeatId);
+
+            const durationMs = 13500;
+            const startTime = Date.now();
+
+            spawnOsuCircle();
+            recSpawnTimer = setInterval(() => {
+                if (!isRecordingActive) return;
+                spawnOsuCircle();
+            }, 820);
+
+            recProgressTimer = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const pct = Math.min(100, (elapsed / durationMs) * 100);
+                document.getElementById('rec-progress-bar').style.width = pct + '%';
+                if (elapsed >= durationMs) {
+                    finishRecordingSession();
+                }
+            }, 50);
+        }
+
+        function spawnOsuCircle() {
+            const layer = document.getElementById('osu-circles-layer');
+            if (!layer || !isRecordingActive) return;
+
+            recTotalCircles++;
+            const num = recTotalCircles;
+            const xPct = 14 + Math.random() * 72;
+            const yPct = 18 + Math.random() * 64;
+
+            const wrapper = document.createElement('div');
+            wrapper.style.left = xPct + '%';
+            wrapper.style.top = yPct + '%';
+            wrapper.className = 'absolute -translate-x-1/2 -translate-y-1/2 w-16 h-16 flex items-center justify-center cursor-pointer';
+
+            // Shrinking Approach Ring
+            const ring = document.createElement('div');
+            ring.className = 'absolute inset-0 rounded-full border-2 border-rose-300 pointer-events-none';
+            ring.style.transform = 'scale(2.1)';
+            ring.style.transition = 'transform 1.05s linear, opacity 1.05s linear';
+            wrapper.appendChild(ring);
+
+            // Inner Hit Circle
+            const core = document.createElement('div');
+            core.className = 'w-12 h-12 rounded-full bg-gradient-to-br from-red-500 to-red-900 border-2 border-rose-100 flex items-center justify-center font-mono-tech font-black text-xs text-white shadow-[0_0_18px_rgba(220,20,60,0.9)]';
+            core.textContent = num;
+            wrapper.appendChild(core);
+
+            layer.appendChild(wrapper);
+
+            const spawnTime = Date.now();
+            requestAnimationFrame(() => {
+                ring.style.transform = 'scale(0.85)';
+            });
+
+            let clicked = false;
+            const handleHit = (e) => {
+                e.stopPropagation();
+                if (clicked || !isRecordingActive) return;
+                clicked = true;
+                const diff = Math.abs(Date.now() - (spawnTime + 950));
+                const isPerfect = diff < 320;
+                recHits++;
+                recCombo++;
+                if (recCombo > recMaxCombo) recMaxCombo = recCombo;
+                const pts = (isPerfect ? 150 : 90) + recCombo * 12;
+                recScore += pts;
+
+                document.getElementById('rec-combo').textContent = recCombo + 'x';
+                document.getElementById('rec-score').textContent = recScore;
+
+                playSynthHit(isPerfect ? 523.25 : 392.00, 'triangle', 0.12, 0.16);
+                showOsuPopup(xPct, yPct, isPerfect ? `ИДЕАЛЬНО! ${ADLIBS[num % ADLIBS.length]}` : 'НОРМ!', isPerfect ? '#34d399' : '#fda4af');
+                wrapper.remove();
+            };
+
+            wrapper.addEventListener('pointerdown', handleHit);
+
+            setTimeout(() => {
+                if (!clicked && wrapper.parentNode) {
+                    recCombo = 0;
+                    document.getElementById('rec-combo').textContent = '0x';
+                    showOsuPopup(xPct, yPct, 'МИМО', '#ef4444');
+                    wrapper.remove();
+                }
+            }, 1250);
+        }
+
+        function showOsuPopup(xPct, yPct, text, color) {
+            const layer = document.getElementById('osu-circles-layer');
+            if (!layer) return;
+            const pop = document.createElement('div');
+            pop.className = 'hit-popup text-xs sm:text-sm whitespace-nowrap';
+            pop.style.left = xPct + '%';
+            pop.style.top = yPct + '%';
+            pop.style.color = color;
+            pop.textContent = text;
+            layer.appendChild(pop);
+            setTimeout(() => pop.remove(), 650);
+        }
+
+        function finishRecordingSession() {
+            isRecordingActive = false;
+            clearInterval(recSpawnTimer);
+            clearInterval(recProgressTimer);
+            stopBeatLoop();
+
+            document.getElementById('osu-circles-layer').innerHTML = '';
+            document.getElementById('rec-idle-overlay').classList.remove('hidden');
+            document.getElementById('rec-progress-bar').style.width = '0%';
+            document.getElementById('rec-status-text').textContent = 'Демка записана!';
+
+            const style = BEAT_STYLES.find(b => b.id === gameState.selectedBeatId) || BEAT_STYLES[0];
+            const inputEl = document.getElementById('track-title-input');
+            const rawTitle = (inputEl && inputEl.value.trim()) ? inputEl.value.trim() : TRACK_IDEAS[Math.floor(Math.random() * TRACK_IDEAS.length)];
+            const fullTitle = `${rawTitle} ${style.tag}`;
+
+            const accuracy = recTotalCircles > 0 ? Math.min(100, Math.round((recHits / recTotalCircles) * 100)) : 70;
+            const vocalScore = Math.max(35, Math.min(100, Math.round(accuracy * 0.8 + Math.min(20, recMaxCombo * 2))));
+
+            gameState.rawDemo = {
+                title: fullTitle,
+                styleId: style.id,
+                styleName: style.name,
+                producer: style.producer,
+                vocalScore: vocalScore,
+                sliders: [50, 50, 50, 50]
+            };
+
+            if (inputEl) inputEl.value = '';
+            saveGame();
+            updateBadges();
+            showToast(`Демка «${fullTitle}» записана! Точность: ${vocalScore}%`, 'emerald');
+            switchTab('mix');
+        }
+
+        // ==================== 17. MIXING CONSOLE ====================
+        const VST_LABELS = [
+            { name: 'Auto-Tune / Pitch', desc: 'Жёсткость тюна и форманты' },
+            { name: '808 Sub & Distortion', desc: 'Давление баса и сатурация' },
+            { name: 'Gothic Reverb / Space', desc: 'Объём холодного зала' },
+            { name: 'Master Limiter / Loudness', desc: 'Громкость LUFS для площадок' }
+        ];
+
+        function renderMixTab() {
+            const empty = document.getElementById('mix-empty-state');
+            const card = document.getElementById('mix-console-card');
+            if (!gameState.rawDemo) {
+                empty.classList.remove('hidden');
+                card.classList.add('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            card.classList.remove('hidden');
+
+            const demo = gameState.rawDemo;
+            const style = BEAT_STYLES.find(b => b.id === demo.styleId) || BEAT_STYLES[0];
+            document.getElementById('mix-track-title').textContent = demo.title;
+            document.getElementById('mix-track-meta').textContent = `Жанр: ${style.name} • Качество дубля: ${demo.vocalScore}%`;
+
+            const container = document.getElementById('mix-sliders-container');
+            container.innerHTML = VST_LABELS.map((vst, i) => {
+                const target = style.targets[i];
+                const val = demo.sliders[i];
+                return `
+                    <div class="p-3 rounded-xl bg-black/65 border border-red-950">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-bold text-rose-100">${vst.name}</span>
+                            <span class="font-mono-tech text-red-400">Цель: ~${target}%</span>
+                        </div>
+                        <p class="text-[10px] text-rose-400/75 mb-2">${vst.desc}</p>
+                        <input type="range" min="0" max="100" value="${val}" oninput="updateMixSlider(${i}, this.value)" class="vst-slider">
+                        <div class="flex justify-between text-[10px] font-mono-tech text-rose-300 mt-1">
+                            <span>0%</span>
+                            <span id="vst-val-${i}" class="font-bold text-white">${val}%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            recalcMixAccuracy();
+            drawMixSpectrum();
+        }
+
+        function updateMixSlider(idx, val) {
+            if (!gameState.rawDemo) return;
+            gameState.rawDemo.sliders[idx] = Number(val);
+            const lbl = document.getElementById('vst-val-' + idx);
+            if (lbl) lbl.textContent = val + '%';
+            recalcMixAccuracy();
+            drawMixSpectrum();
+        }
+
+        function recalcMixAccuracy() {
+            if (!gameState.rawDemo) return 0;
+            const style = BEAT_STYLES.find(b => b.id === gameState.rawDemo.styleId) || BEAT_STYLES[0];
+            let totalDiff = 0;
+            for (let i = 0; i < 4; i++) {
+                totalDiff += Math.abs(gameState.rawDemo.sliders[i] - style.targets[i]);
+            }
+            const acc = Math.max(25, Math.min(100, Math.round(100 - totalDiff / 3.2)));
+            const el = document.getElementById('mix-accuracy-preview');
+            if (el) el.textContent = acc + '%';
+            return acc;
+        }
+
+        function drawMixSpectrum() {
+            const canvas = document.getElementById('mix-spectrum-canvas');
+            if (!canvas || !gameState.rawDemo) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.offsetWidth || 400;
+            const h = canvas.height = 96;
+            ctx.clearRect(0, 0, w, h);
+
+            const s = gameState.rawDemo.sliders;
+            const bars = 32;
+            const barW = (w / bars) - 3;
+            for (let i = 0; i < bars; i++) {
+                const factor = i < 8 ? s[1] : (i < 18 ? s[0] : (i < 25 ? s[2] : s[3]));
+                const jitter = Math.sin(i * 0.7 + factor * 0.1) * 12;
+                const barH = Math.max(8, ((factor + jitter) / 100) * (h - 12));
+                const grad = ctx.createLinearGradient(0, h, 0, h - barH);
+                grad.addColorStop(0, '#7f1d1d');
+                grad.addColorStop(1, '#fb7185');
+                ctx.fillStyle = grad;
+                ctx.fillRect(i * (barW + 3), h - barH, barW, barH);
+            }
+        }
+
+        function finishMixingTrack() {
+            if (!gameState.rawDemo) return;
+            const mixAcc = recalcMixAccuracy();
+            const finalQuality = Math.round((gameState.rawDemo.vocalScore * 0.55) + (mixAcc * 0.45));
+
+            gameState.mixedTrack = {
+                title: gameState.rawDemo.title,
+                styleId: gameState.rawDemo.styleId,
+                styleName: gameState.rawDemo.styleName,
+                producer: gameState.rawDemo.producer,
+                quality: finalQuality
+            };
+            gameState.rawDemo = null;
+            saveGame();
+            updateBadges();
+            playSynthHit(440, 'triangle', 0.25, 0.2);
+            showToast(`Мастер готов! Итоговое качество трека: ${finalQuality}%`, 'emerald');
+            switchTab('distro');
+        }
+
+        // ==================== 18. DROPS, PLATFORMS & ALBUMS ====================
+        function calcEstimatedReleasePayout(track) {
+            const style = BEAT_STYLES.find(b => b.id === track.styleId) || BEAT_STYLES[0];
+            const plat = PLATFORMS.find(p => p.id === gameState.selectedPlatformId) || PLATFORMS[0];
+            const qMult = getQualityMultiplier();
+            const rMult = getReachMultiplier();
+            const fmtMult = gameState.selectedDropFormat === 'tiktok_raid' ? 2.4 : (gameState.selectedDropFormat === 'tg_warmup' ? 1.65 : 1.0);
+            const fanFactor = 1 + Math.sqrt(gameState.totalFans) * 0.04;
+
+            // Generous upfront payout
+            const baseCash = (1400 + track.quality * 38) * style.mult * plat.payMult * Math.sqrt(qMult * rMult) * fmtMult * fanFactor;
+            return Math.round(baseCash);
+        }
+
+        function renderDistroTab() {
+            const readyCard = document.getElementById('distro-ready-card');
+            if (gameState.mixedTrack) {
+                readyCard.classList.remove('hidden');
+                const t = gameState.mixedTrack;
+                document.getElementById('drop-track-title').textContent = t.title;
+                document.getElementById('drop-track-stats').textContent = `${t.styleName} • Качество мастера: ${t.quality}%`;
+                document.getElementById('drop-est-payout').textContent = '+' + fmtRub(calcEstimatedReleasePayout(t));
+
+                const platGrid = document.getElementById('platform-selector-grid');
+                platGrid.innerHTML = PLATFORMS.map(p => {
+                    const unlocked = gameState.totalFans >= p.reqFans;
+                    const selected = gameState.selectedPlatformId === p.id;
+                    return `
+                        <button onclick="${unlocked ? `selectPlatform('${p.id}')` : ''}"
+                            class="p-3 rounded-xl border text-left transition ${!unlocked ? 'opacity-45 bg-black/50 border-red-950 cursor-not-allowed' : (selected ? 'bg-red-950/85 border-red-500' : 'bg-black/65 border-red-950 hover:border-red-800')}">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-xs text-rose-100">${p.icon} ${p.name}</span>
+                                <span class="text-[10px] font-mono-tech ${unlocked ? 'text-emerald-400' : 'text-red-400'}">
+                                    ${unlocked ? `Доход x${p.payMult}` : `Нужно ${fmtNum(p.reqFans)} фанов`}
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-rose-400 mt-1">${p.desc}</p>
+                        </button>
+                    `;
+                }).join('');
+
+                ['standard', 'tg_warmup', 'tiktok_raid'].forEach(fmt => {
+                    const btn = document.getElementById('fmt-' + fmt);
+                    if (!btn) return;
+                    if (gameState.selectedDropFormat === fmt) {
+                        btn.className = 'drop-fmt-btn p-3 rounded-xl border text-left transition bg-red-950/85 border-red-500';
+                    } else {
+                        btn.className = 'drop-fmt-btn p-3 rounded-xl border text-left transition bg-black/65 border-red-950 hover:border-red-800';
+                    }
+                });
+            } else {
+                readyCard.classList.add('hidden');
+            }
+
+            // Singles available for EP/Album
+            const freeSingles = gameState.tracks.filter(t => !t.inBundle);
+            const btnEp = document.getElementById('btn-craft-ep');
+            const btnAlb = document.getElementById('btn-craft-album');
+            if (btnEp) {
+                btnEp.disabled = freeSingles.length < 3;
+                btnEp.textContent = freeSingles.length >= 3 ? `Собрать EP (${freeSingles.length}/3 готово)` : `Собрать EP (${freeSingles.length}/3 синглов)`;
+            }
+            if (btnAlb) {
+                btnAlb.disabled = freeSingles.length < 6;
+                btnAlb.textContent = freeSingles.length >= 6 ? `Дропнуть Альбом (${freeSingles.length}/6 готово)` : `Дропнуть Альбом (${freeSingles.length}/6 синглов)`;
+            }
+
+            const bundlesEl = document.getElementById('bundles-list');
+            if (bundlesEl) {
+                bundlesEl.innerHTML = gameState.bundles.map(b => `
+                    <div class="p-2.5 rounded-xl bg-red-950/40 border border-red-800/50 flex items-center justify-between text-xs">
+                        <div>
+                            <span class="font-black text-rose-100">${b.type === 'ALBUM' ? '🩸 АЛЬБОМ' : '🖤 EP'}: «${b.title}»</span>
+                            <span class="text-rose-400 ml-2">(${b.trackCount} треков)</span>
+                        </div>
+                        <span class="font-mono-tech text-emerald-400 font-bold">Буст x${b.mult}</span>
+                    </div>
+                `).join('');
+            }
+
+            const listEl = document.getElementById('distro-tracks-list');
+            if (gameState.tracks.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-rose-400/75 text-center py-4">Пока нет выпущенных треков. Запиши и сведи свой первый бэнгер!</p>`;
+            } else {
+                listEl.innerHTML = gameState.tracks.slice().reverse().map(tr => `
+                    <div class="p-3 rounded-xl bg-black/65 border border-red-950 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-xs sm:text-sm text-rose-100">${tr.title}</span>
+                                ${tr.inBundle ? `<span class="px-1.5 py-0.2 rounded bg-red-900/70 text-[9px] text-rose-200">${tr.inBundle}</span>` : ''}
+                            </div>
+                            <div class="text-[11px] text-rose-400">${tr.platformName} • Качество ${tr.quality}%</div>
+                        </div>
+                        <div class="text-right font-mono-tech">
+                            <div class="text-xs font-bold text-white">🎧 ${fmtNum(tr.streams)}</div>
+                            <div class="text-[10px] text-emerald-400">+${fmtRub(tr.incomePerSec)}/сек</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function selectPlatform(id) {
+            gameState.selectedPlatformId = id;
+            renderDistroTab();
+        }
+
+        function selectDropFormat(fmt) {
+            gameState.selectedDropFormat = fmt;
+            renderDistroTab();
+        }
+
+        function publishCurrentTrack() {
+            if (!gameState.mixedTrack) return;
+            const promoCost = gameState.selectedDropFormat === 'tiktok_raid' ? 6000 : (gameState.selectedDropFormat === 'tg_warmup' ? 1500 : 0);
+            if (gameState.money < promoCost) {
+                showToast(`Не хватает денег на промо (нужно ${fmtRub(promoCost)})`, 'crimson');
+                return;
+            }
+            gameState.money -= promoCost;
+
+            const t = gameState.mixedTrack;
+            const style = BEAT_STYLES.find(b => b.id === t.styleId) || BEAT_STYLES[0];
+            const plat = PLATFORMS.find(p => p.id === gameState.selectedPlatformId) || PLATFORMS[0];
+            const outfit = getOutfitBonuses();
+            const reach = getReachMultiplier();
+            const fmtMult = gameState.selectedDropFormat === 'tiktok_raid' ? 2.4 : (gameState.selectedDropFormat === 'tg_warmup' ? 1.65 : 1.0);
+
+            const upfrontCash = calcEstimatedReleasePayout(t);
+            const initialStreams = Math.round((280 + t.quality * 14) * style.mult * reach * fmtMult);
+            const initialFans = Math.round(initialStreams * plat.fanConv * style.fanMult * outfit.fanMult);
+            const incomePerSec = Math.max(8, Math.round((14 + t.quality * 0.85) * style.mult * plat.payMult * Math.sqrt(reach) * fmtMult));
+            const fansPerSec = Math.max(1, Math.round((1.5 + t.quality * 0.08) * style.fanMult * outfit.fanMult * Math.sqrt(reach)));
+
+            gameState.money += upfrontCash;
+            gameState.totalStreams += initialStreams;
+            gameState.totalFans += initialFans;
+            gameState.hype = Math.min(100, gameState.hype + (gameState.selectedDropFormat === 'tiktok_raid' ? 22 : 12));
+
+            gameState.tracks.push({
+                id: 'tr_' + Date.now(),
+                title: t.title,
+                styleId: t.styleId,
+                styleName: t.styleName,
+                quality: t.quality,
+                platformName: plat.name,
+                streams: initialStreams,
+                incomePerSec: incomePerSec,
+                fansPerSec: fansPerSec,
+                inBundle: null
+            });
+
+            gameState.mixedTrack = null;
+            gameState.selectedDropFormat = 'standard';
+            saveGame();
+            updateBadges();
+            refreshAllUI();
+            playSynthHit(587.33, 'triangle', 0.3, 0.22);
+            showToast(`ДРОП! Получен аванс +${fmtRub(upfrontCash)} и +${fmtNum(initialFans)} фанов!`, 'emerald');
+        }
+
+        function createReleaseBundle(type, reqCount, mult) {
+            const freeSingles = gameState.tracks.filter(t => !t.inBundle);
+            if (freeSingles.length < reqCount) return;
+
+            const chosen = freeSingles.slice(0, reqCount);
+            let bonusCash = 0;
+            chosen.forEach(tr => {
+                tr.inBundle = type;
+                tr.incomePerSec = Math.round(tr.incomePerSec * mult);
+                tr.fansPerSec = Math.round(tr.fansPerSec * (mult * 0.85));
+                bonusCash += tr.incomePerSec * 45;
+            });
+
+            const bundleName = `${TRACK_IDEAS[Math.floor(Math.random() * TRACK_IDEAS.length)].toUpperCase()} ${type}`;
+            gameState.bundles.push({
+                type: type,
+                title: bundleName,
+                trackCount: reqCount,
+                mult: mult
+            });
+
+            const fanBonus = Math.round((type === 'ALBUM' ? 8500 : 2200) * getOutfitBonuses().fanMult);
+            gameState.money += bonusCash;
+            gameState.totalFans += fanBonus;
+            gameState.hype = Math.min(100, gameState.hype + (type === 'ALBUM' ? 35 : 20));
+
+            saveGame();
+            refreshAllUI();
+            showToast(`${type} «${bundleName}» вышел! Аванс +${fmtRub(bonusCash)} и +${fmtNum(fanBonus)} фанов!`, 'emerald');
+        }
+
+        // ==================== 19. STORY CAMPAIGN (8 CHAPTERS) ====================
+        function renderStoryTab() {
+            const container = document.getElementById('story-chapters-container');
+            const badge = document.getElementById('story-progress-badge');
+            if (!container) return;
+
+            const doneCount = gameState.completedStoryChapters.length;
+            if (badge) badge.textContent = `Пройдено ${doneCount}/${STORY_CHAPTERS.length}`;
+
+            container.innerHTML = STORY_CHAPTERS.map(ch => {
+                const isDone = gameState.completedStoryChapters.includes(ch.id);
+                const prevDone = ch.id === 1 || gameState.completedStoryChapters.includes(ch.id - 1);
+                const ready = prevDone && !isDone && ch.check(gameState);
+
+                return `
+                    <div class="p-4 rounded-2xl border ${isDone ? 'bg-black/45 border-emerald-800/50 opacity-75' : (ready ? 'bg-red-950/75 border-red-500 shadow-[0_0_20px_rgba(220,20,60,0.3)]' : 'bg-black/65 border-red-950')}">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h4 class="font-black text-sm text-rose-100">${ch.title}</h4>
+                            <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-950 text-emerald-300' : (ready ? 'bg-red-600 text-white' : 'bg-black text-rose-400')}">
+                                ${isDone ? '✓ ЗАВЕРШЕНО' : (ready ? '⚡ ДОСТУПНО' : 'В ПРОЦЕССЕ')}
+                            </span>
+                        </div>
+                        <p class="text-xs text-rose-200/85 leading-relaxed mb-2">${ch.text}</p>
+                        <div class="text-[11px] font-mono-tech text-red-400 mb-3">Цель: ${ch.reqText}</div>
+                        ${ready ? `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${ch.choices.map((c, cIdx) => `
+                                    <button onclick="completeStoryChoice(${ch.id}, ${cIdx})" class="goth-btn p-2.5 rounded-xl text-left text-xs text-white">
+                                        <div class="font-bold">† ${c.label}</div>
+                                        <div class="text-[10px] text-rose-200 mt-0.5">+${fmtRub(c.money)} • +${fmtNum(c.fans)} фанов</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function completeStoryChoice(chId, choiceIdx) {
+            if (gameState.completedStoryChapters.includes(chId)) return;
+            const ch = STORY_CHAPTERS.find(c => c.id === chId);
+            if (!ch || !ch.check(gameState)) return;
+            const choice = ch.choices[choiceIdx];
+
+            gameState.completedStoryChapters.push(chId);
+            gameState.money += choice.money;
+            gameState.totalFans += choice.fans;
+            gameState.hype = Math.min(100, gameState.hype + choice.hype);
+
+            saveGame();
+            updateBadges();
+            refreshAllUI();
+            showToast(`Глава завершена! Награда: +${fmtRub(choice.money)} и +${fmtNum(choice.fans)} фанов`, 'emerald');
+
+            if (chId === 8 && !gameState.legendShown) {
+                openLegendModal();
+            }
+        }
+
+        // ==================== 20. FEATS & ARTISTS DM LADDER ====================
+        function renderFeatsTab() {
+            const listEl = document.getElementById('artists-list');
+            const chatEl = document.getElementById('artist-chat-panel');
+            if (!listEl || !chatEl) return;
+
+            listEl.innerHTML = ARTISTS_DB.map((art, idx) => {
+                const prevDone = idx === 0 || gameState.completedFeats.includes(ARTISTS_DB[idx - 1].id);
+                const unlocked = prevDone && gameState.totalStreams >= art.reqStreams;
+                const isDone = gameState.completedFeats.includes(art.id);
+                const active = gameState.activeChatArtistId === art.id;
+
+                return `
+                    <button onclick="selectArtistChat('${art.id}')"
+                        class="w-full p-3 rounded-xl border text-left transition flex items-center justify-between ${active ? 'bg-red-950/85 border-red-500' : 'bg-black/65 border-red-950 hover:border-red-800'}">
+                        <div>
+                            <div class="font-black text-xs sm:text-sm text-rose-100 flex items-center gap-1.5">
+                                <span>${idx + 1}. ${art.name}</span>
+                                ${isDone ? '<span class="text-emerald-400 text-xs">✓</span>' : ''}
+                            </div>
+                            <div class="text-[10px] text-rose-400">${art.style}</div>
+                        </div>
+                        <div class="text-right font-mono-tech text-[10px]">
+                            ${isDone ? '<span class="text-emerald-400">Фит записан</span>' : (unlocked ? '<span class="text-red-300 font-bold">Личка открыта</span>' : `<span class="text-rose-500">${fmtNum(art.reqStreams)} стримов</span>`)}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const activeIdx = ARTISTS_DB.findIndex(a => a.id === gameState.activeChatArtistId);
+            const art = ARTISTS_DB[activeIdx >= 0 ? activeIdx : 0];
+            const prevDone = activeIdx <= 0 || gameState.completedFeats.includes(ARTISTS_DB[activeIdx - 1].id);
+            const unlocked = prevDone && gameState.totalStreams >= art.reqStreams;
+            const isDone = gameState.completedFeats.includes(art.id);
+            const msgs = gameState.chatHistory[art.id] || [];
+
+            chatEl.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-red-950">
+                        <div>
+                            <div class="font-black text-sm text-white">${art.name}</div>
+                            <div class="text-[10px] text-rose-400">${art.style} • Награда за фит: +${fmtRub(art.rewardMoney)}, +${fmtNum(art.rewardFans)} фанов</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded bg-red-950 text-[10px] font-mono-tech text-red-300">
+                            ${unlocked ? 'ONLINE' : 'LOCKED'}
+                        </span>
+                    </div>
+
+                    <div class="space-y-2 max-h-48 overflow-y-auto pr-1 mb-3">
+                        <div class="p-2.5 rounded-xl bg-red-950/30 border border-red-900/40 text-xs text-rose-300">
+                            ${unlocked ? `Личка с <b>${art.name}</b> открыта! Отправь парт или сообщение для совместного дропа.` : `Чтобы написать <b>${art.name}</b>, сделай предыдущий фит и набери <b>${fmtNum(art.reqStreams)}</b> общих стримов.`}
+                        </div>
+                        ${msgs.map(m => `
+                            <div class="p-2.5 rounded-xl text-xs ${m.from === 'me' ? 'bg-red-800/40 border border-red-600/40 ml-6 text-rose-100' : 'bg-black/80 border border-red-950 mr-6 text-rose-200'}">
+                                <div class="text-[9px] font-bold text-rose-400 mb-0.5">${m.from === 'me' ? gameState.artistName : art.name}</div>
+                                <div>${m.text}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                ${unlocked && !isDone ? `
+                    <div class="space-y-2 pt-2 border-t border-red-950">
+                        <button onclick="sendFeatMessage('${art.id}', true)" class="w-full py-2 px-3 rounded-xl bg-red-950/70 border border-red-700/50 text-left text-[11px] text-rose-200 hover:bg-red-900/60">
+                            💬 Шаблон: «${art.presetMsg}»
+                        </button>
+                        <div class="flex gap-2">
+                            <input id="feat-custom-msg" type="text" maxlength="80" placeholder="Напиши своё сообщение артисту..."
+                                class="flex-1 px-3 py-2 rounded-xl bg-black/80 border border-red-900/60 text-xs text-white focus:outline-none focus:border-red-500">
+                            <button onclick="sendFeatMessage('${art.id}', false)" class="goth-btn px-4 py-2 rounded-xl text-xs font-bold text-white">Отправить</button>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function selectArtistChat(id) {
+            gameState.activeChatArtistId = id;
+            renderFeatsTab();
+        }
+
+        function sendFeatMessage(artistId, usePreset) {
+            const art = ARTISTS_DB.find(a => a.id === artistId);
+            if (!art || gameState.completedFeats.includes(artistId)) return;
+
+            const input = document.getElementById('feat-custom-msg');
+            const text = usePreset ? art.presetMsg : ((input && input.value.trim()) ? input.value.trim() : art.presetMsg);
+
+            if (!gameState.chatHistory[artistId]) gameState.chatHistory[artistId] = [];
+            gameState.chatHistory[artistId].push({ from: 'me', text: text });
+            gameState.chatHistory[artistId].push({ from: 'artist', text: art.replyMsg });
+
+            gameState.completedFeats.push(artistId);
+            gameState.money += art.rewardMoney;
+            gameState.totalFans += art.rewardFans;
+            gameState.totalStreams += art.rewardStreams;
+            gameState.hype = Math.min(100, gameState.hype + 20);
+
+            gameState.tracks.push({
+                id: 'feat_' + Date.now(),
+                title: `${gameState.artistName} x ${art.name} — ANTHEM †`,
+                styleId: 'crycore_dhemp',
+                styleName: art.style,
+                quality: 96,
+                platformName: 'SoundCloud / VK',
+                streams: art.rewardStreams,
+                incomePerSec: Math.round(art.rewardMoney * 0.008) + 45,
+                fansPerSec: Math.round(art.rewardFans * 0.006) + 8,
+                inBundle: 'FEAT'
+            });
+
+            saveGame();
+            refreshAllUI();
+            playSynthHit(659.25, 'triangle', 0.3, 0.2);
+            showToast(`Фит с ${art.name} вышел! +${fmtRub(art.rewardMoney)} и +${fmtNum(art.rewardFans)} фанов!`, 'emerald');
+        }
+
+        // ==================== 21. CONCERTS & TOURS ====================
+        let activeConcert = null;
+        let concertInterval = null;
+
+        function renderToursTab() {
+            const outfit = getOutfitBonuses();
+            const bonusEl = document.getElementById('tour-outfit-bonus');
+            if (bonusEl) bonusEl.textContent = `x${outfit.tourMult}`;
+
+            const grid = document.getElementById('venues-grid');
+            if (!grid) return;
+            const now = Date.now();
+
+            grid.innerHTML = VENUES_DB.map(v => {
+                const unlocked = gameState.totalFans >= v.reqFans;
+                const cdEnd = gameState.venueCooldowns[v.id] || 0;
+                const onCd = cdEnd > now;
+                const cdSec = Math.ceil((cdEnd - now) / 1000);
+                const estPay = Math.round(v.basePay * outfit.tourMult);
+
+                return `
+                    <div class="p-4 rounded-2xl border ${unlocked ? 'bg-black/65 border-red-900/60' : 'bg-black/40 border-red-950 opacity-55'} flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-black text-sm text-rose-100">${v.name}</span>
+                                <span class="text-[10px] font-mono-tech text-red-400">${v.city}</span>
+                            </div>
+                            <div class="text-xs font-mono-tech text-emerald-400 mt-1.5">Сборы: ~${fmtRub(estPay)} • +${fmtNum(v.fanGain)} фанов</div>
+                        </div>
+                        <button onclick="startConcert('${v.id}')" ${(!unlocked || onCd || activeConcert) ? 'disabled' : ''}
+                            class="goth-btn w-full py-2.5 rounded-xl text-xs font-extrabold uppercase text-white">
+                            ${!unlocked ? `Нужно ${fmtNum(v.reqFans)} фанов` : (onCd ? `Перерыв тура (${cdSec}с)` : '🎤 Дать концерт')}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startConcert(venueId) {
+            const venue = VENUES_DB.find(v => v.id === venueId);
+            if (!venue || activeConcert) return;
+
+            activeConcert = {
+                venue: venue,
+                hype: 25,
+                timeLeft: 8.0
+            };
+
+            const card = document.getElementById('concert-live-card');
+            card.classList.remove('hidden');
+            document.getElementById('concert-venue-title').textContent = `${venue.name} (${venue.city})`;
+            updateConcertHud();
+
+            concertInterval = setInterval(() => {
+                if (!activeConcert) return;
+                activeConcert.timeLeft = Math.max(0, +(activeConcert.timeLeft - 0.1).toFixed(1));
+                activeConcert.hype = Math.max(10, activeConcert.hype - 0.8);
+                updateConcertHud();
+                if (activeConcert.timeLeft <= 0) {
+                    finishConcert();
+                }
+            }, 100);
+        }
+
+        function tapConcertMoshpit() {
+            if (!activeConcert) return;
+            activeConcert.hype = Math.min(100, activeConcert.hype + 9.5);
+            playSynthHit(180 + activeConcert.hype * 3, 'sawtooth', 0.08, 0.14);
+            updateConcertHud();
+        }
+
+        function updateConcertHud() {
+            if (!activeConcert) return;
+            const h = Math.round(activeConcert.hype);
+            document.getElementById('concert-hype-val').textContent = h + '%';
+            document.getElementById('concert-hype-bar').style.width = h + '%';
+            document.getElementById('concert-timer').textContent = activeConcert.timeLeft.toFixed(1);
+        }
+
+        function finishConcert() {
+            if (!activeConcert) return;
+            clearInterval(concertInterval);
+            const { venue, hype } = activeConcert;
+            activeConcert = null;
+            document.getElementById('concert-live-card').classList.add('hidden');
+
+            const outfit = getOutfitBonuses();
+            const slamMult = 0.7 + (hype / 100) * 0.8;
+            const earned = Math.round(venue.basePay * outfit.tourMult * slamMult);
+            const fans = Math.round(venue.fanGain * outfit.fanMult * slamMult);
+
+            gameState.money += earned;
+            gameState.totalFans += fans;
+            gameState.concertsPlayed += 1;
+            gameState.hype = Math.min(100, gameState.hype + 18);
+            gameState.venueCooldowns[venue.id] = Date.now() + venue.cooldown * 1000;
+
+            if (venue.id === 'vk_stadium') {
+                gameState.vkStadiumDone = true;
+            }
+
+            saveGame();
+            refreshAllUI();
+            showToast(`Концерт в «${venue.name}» прошёл! Касса: +${fmtRub(earned)} и +${fmtNum(fans)} фанов!`, 'emerald');
+
+            if (venue.id === 'vk_stadium' && !gameState.legendShown) {
+                openLegendModal();
+            }
+        }
+
+        // ==================== 22. EQUIPMENT & OUTFIT SHOPS ====================
+        let currentShopCat = 'mic';
+
+        function selectShopCategory(cat) {
+            currentShopCat = cat;
+            document.querySelectorAll('.shop-cat-btn').forEach(btn => {
+                btn.classList.remove('bg-red-700', 'text-white');
+                btn.classList.add('bg-black/60', 'text-rose-300', 'border', 'border-red-950');
+            });
+            const active = document.getElementById('shop-cat-' + cat);
+            if (active) {
+                active.classList.remove('bg-black/60', 'text-rose-300', 'border', 'border-red-950');
+                active.classList.add('bg-red-700', 'text-white');
+            }
+            renderShopTab();
+        }
+
+        function renderShopTab() {
+            const grid = document.getElementById('shop-items-grid');
+            if (!grid) return;
+            const items = SHOP_DB[currentShopCat] || [];
+            const ownedLvl = gameState.gear[currentShopCat] || 0;
+
+            grid.innerHTML = items.map((it, idx) => {
+                const isOwned = idx <= ownedLvl;
+                const isNext = idx === ownedLvl + 1;
+                const canAfford = gameState.money >= it.cost;
+
+                return `
+                    <div class="p-3.5 rounded-2xl border ${isOwned ? 'bg-black/45 border-emerald-800/50' : (isNext ? 'bg-red-950/55 border-red-500/70' : 'bg-black/65 border-red-950 opacity-60')} flex flex-col justify-between gap-2.5">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-rose-100">${idx + 1}. ${it.name}</span>
+                                <span class="text-[10px] font-mono-tech text-emerald-400">Охват x${it.reach}</span>
+                            </div>
+                            <p class="text-[11px] text-rose-400 mt-1">${it.desc}</p>
+                        </div>
+                        ${isOwned ? `
+                            <div class="text-xs font-mono-tech font-bold text-emerald-400">✓ Куплено и установлено</div>
+                        ` : (isNext ? `
+                            <button onclick="buyShopUpgrade('${currentShopCat}', ${idx})" ${!canAfford ? 'disabled' : ''}
+                                class="goth-btn w-full py-2 rounded-xl text-xs font-extrabold text-white">
+                                Купить за ${fmtRub(it.cost)}
+                            </button>
+                        ` : `
+                            <div class="text-[11px] font-mono-tech text-rose-500">Откроется после предыдущего уровня (${fmtRub(it.cost)})</div>
+                        `)}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function buyShopUpgrade(cat, idx) {
+            const items = SHOP_DB[cat];
+            if (!items || idx !== gameState.gear[cat] + 1) return;
+            const item = items[idx];
+            if (gameState.money < item.cost) return;
+
+            gameState.money -= item.cost;
+            gameState.gear[cat] = idx;
+            saveGame();
+            refreshAllUI();
+            playSynthHit(523.25, 'triangle', 0.2, 0.18);
+            showToast(`Куплено: ${item.name}! Общий охват вырос до x${getReachMultiplier()}`, 'emerald');
+        }
+
+        function renderOutfitTab() {
+            const grid = document.getElementById('outfits-grid');
+            if (!grid) return;
+            const ownedLvl = gameState.gear.outfit || 0;
+
+            grid.innerHTML = OUTFITS_DB.map((it, idx) => {
+                const isOwned = idx <= ownedLvl;
+                const isNext = idx === ownedLvl + 1;
+                const canAfford = gameState.money >= it.cost;
+
+                return `
+                    <div class="p-3.5 rounded-2xl border ${isOwned ? 'bg-black/45 border-emerald-800/50' : (isNext ? 'bg-red-950/60 border-red-500/70' : 'bg-black/65 border-red-950 opacity-60')} flex flex-col justify-between gap-2.5">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-rose-100">🦇 ${it.name}</span>
+                                <span class="text-[10px] font-mono-tech text-red-300">Туры x${it.tourMult} • Фаны x${it.fanMult}</span>
+                            </div>
+                            <p class="text-[11px] text-rose-400 mt-1">${it.desc}</p>
+                        </div>
+                        ${isOwned ? `
+                            <div class="text-xs font-mono-tech font-bold text-emerald-400">✓ В гардеробе</div>
+                        ` : (isNext ? `
+                            <button onclick="buyOutfitUpgrade(${idx})" ${!canAfford ? 'disabled' : ''}
+                                class="goth-btn w-full py-2 rounded-xl text-xs font-extrabold text-white">
+                                Прикупить лук за ${fmtRub(it.cost)}
+                            </button>
+                        ` : `
+                            <div class="text-[11px] font-mono-tech text-rose-500">Цена: ${fmtRub(it.cost)} (нужен прошлый лук)</div>
+                        `)}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function buyOutfitUpgrade(idx) {
+            if (idx !== gameState.gear.outfit + 1) return;
+            const item = OUTFITS_DB[idx];
+            if (gameState.money < item.cost) return;
+
+            gameState.money -= item.cost;
+            gameState.gear.outfit = idx;
+            saveGame();
+            refreshAllUI();
+            showToast(`Новый шмот: ${item.name}! Бонус концертов x${item.tourMult}`, 'emerald');
+        }
+
+        // ==================== 23. CHART & PROFILE ====================
+        function renderChartTab() {
+            const container = document.getElementById('chart-leaderboard');
+            if (!container) return;
+
+            const combined = [
+                ...CHART_RIVALS.map(r => ({ name: r.name, streams: r.streams, isMe: false })),
+                { name: `${gameState.artistName} (ТЫ)`, streams: gameState.totalStreams, isMe: true }
+            ].sort((a, b) => b.streams - a.streams);
+
+            container.innerHTML = combined.map((row, idx) => `
+                <div class="p-3 rounded-xl border flex items-center justify-between ${row.isMe ? 'bg-red-950/85 border-red-500 shadow-[0_0_16px_rgba(220,20,60,0.4)]' : 'bg-black/65 border-red-950'}">
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 text-center font-mono-tech font-black text-sm ${idx === 0 ? 'text-amber-400' : 'text-rose-400'}">#${idx + 1}</span>
+                        <span class="font-bold text-xs sm:text-sm ${row.isMe ? 'text-white' : 'text-rose-200'}">${row.name}</span>
+                    </div>
+                    <span class="font-mono-tech text-xs font-bold text-red-300">🎧 ${fmtNum(row.streams)}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderProfileTab() {
+            document.getElementById('profile-avatar-large').innerHTML = getAvatarHtml();
+            document.getElementById('profile-display-name').textContent = gameState.artistName;
+            document.getElementById('profile-nick-input').value = gameState.artistName;
+            document.getElementById('profile-rank-subtitle').textContent = `Статус: ${getRankTitle()}`;
+
+            const verified = gameState.totalFans >= 50000;
+            const vBadge = document.getElementById('profile-verified-badge');
+            if (vBadge) vBadge.classList.toggle('hidden', !verified);
+
+            const locName = SHOP_DB.location[gameState.gear.location].name;
+            const outfitName = OUTFITS_DB[gameState.gear.outfit].name;
+            document.getElementById('profile-gear-summary').textContent = `Локация: ${locName} • Лук: ${outfitName}`;
+
+            document.getElementById('stat-total-streams').textContent = fmtNum(gameState.totalStreams);
+            document.getElementById('stat-total-fans').textContent = fmtNum(gameState.totalFans);
+            document.getElementById('stat-total-tracks').textContent = gameState.tracks.length;
+            document.getElementById('stat-reach-mult').textContent = 'x' + getReachMultiplier();
+
+            const avGrid = document.getElementById('profile-avatars-grid');
+            avGrid.innerHTML = GOTH_AVATARS.map((av, idx) => `
+                <button onclick="selectProfileAvatar(${idx})"
+                    class="aspect-square rounded-xl overflow-hidden border-2 transition ${!gameState.customAvatarDataUrl && gameState.avatarIndex === idx ? 'border-red-500 scale-105' : 'border-red-950 opacity-75 hover:opacity-100'}">
+                    ${av.svg}
+                </button>
+            `).join('');
+
+            const disco = document.getElementById('profile-discography-list');
+            if (gameState.tracks.length === 0) {
+                disco.innerHTML = `<p class="text-xs text-rose-400/75 py-3 text-center">Дискография пуста — запиши первый трек в Студии!</p>`;
+            } else {
+                disco.innerHTML = gameState.tracks.slice().reverse().map(tr => `
+                    <div class="p-3 rounded-xl bg-black/65 border border-red-950 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-xs sm:text-sm text-rose-100">${tr.title}</div>
+                            <div class="text-[10px] text-rose-400">${tr.styleName} • 🎧 ${fmtNum(tr.streams)} стримов</div>
+                        </div>
+                        <button onclick="previewSpecificBeat('${tr.styleId}')" class="px-3 py-1.5 rounded-lg bg-red-950/80 border border-red-800/50 text-[11px] font-bold text-rose-200 hover:bg-red-900">
+                            ▶ Вайб
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function saveProfileNickname() {
+            const val = document.getElementById('profile-nick-input').value.trim();
+            if (!val) return;
+            gameState.artistName = val.slice(0, 22);
+            gameState.customNickSet = true;
+            saveGame();
+            refreshAllUI();
+            showToast(`Никнейм обновлён: ${gameState.artistName}`, 'emerald');
+        }
+
+        function selectProfileAvatar(idx) {
+            gameState.avatarIndex = idx;
+            gameState.customAvatarDataUrl = null;
+            saveGame();
+            refreshAllUI();
+        }
+
+        function handleCustomAvatarUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                gameState.customAvatarDataUrl = e.target.result;
+                saveGame();
+                refreshAllUI();
+                showToast('Своя аватарка установлена!', 'emerald');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openLegendModal() {
+            gameState.legendShown = true;
+            saveGame();
+            const sum = document.getElementById('legend-summary');
+            if (sum) {
+                sum.innerHTML = `
+                    <div>Артист: <b class="text-white">${gameState.artistName}</b></div>
+                    <div>Всего стримов: <b class="text-red-400">${fmtNum(gameState.totalStreams)}</b></div>
+                    <div>Фанатов: <b class="text-rose-200">${fmtNum(gameState.totalFans)}</b></div>
+                    <div>Выпущено релизов: <b class="text-emerald-400">${gameState.tracks.length}</b></div>
+                `;
+            }
+            document.getElementById('legend-modal').classList.remove('hidden');
+        }
+
+        // ==================== 24. HUD & PASSIVE STREAMING LOOP ====================
+        function updateTopStats() {
+            document.getElementById('hud-avatar').innerHTML = getAvatarHtml();
+            document.getElementById('hud-name').textContent = gameState.artistName;
+            document.getElementById('hud-rank').textContent = getRankTitle();
+            document.getElementById('hud-reach').textContent = '📡 x' + getReachMultiplier();
+            document.getElementById('hud-money').textContent = fmtRub(gameState.money);
+            document.getElementById('hud-fans').textContent = fmtNum(gameState.totalFans);
+            document.getElementById('hud-streams').textContent = fmtNum(gameState.totalStreams);
+            document.getElementById('hud-streams-mobile').textContent = fmtNum(gameState.totalStreams);
+            document.getElementById('hud-hype').textContent = Math.round(gameState.hype) + '%';
+
+            const verified = gameState.totalFans >= 50000;
+            document.getElementById('hud-verified').classList.toggle('hidden', !verified);
+
+            let incSec = 0;
+            let fanSec = 0;
+            const hypeMult = 0.8 + (gameState.hype / 100) * 0.7;
+            gameState.tracks.forEach(t => {
+                incSec += t.incomePerSec * hypeMult;
+                fanSec += t.fansPerSec * hypeMult;
+            });
+
+            document.getElementById('hud-income-sec').textContent = '+' + fmtRub(incSec) + '/сек';
+            document.getElementById('hud-fans-sec').textContent = '+' + fmtNum(fanSec) + ' фан/сек';
+        }
+
+        function updateBadges() {
+            const mixBadge = document.getElementById('badge-mix');
+            const distroBadge = document.getElementById('badge-distro');
+            const storyBadge = document.getElementById('badge-story');
+
+            if (mixBadge) mixBadge.classList.toggle('hidden', !gameState.rawDemo);
+            if (distroBadge) distroBadge.classList.toggle('hidden', !gameState.mixedTrack);
+
+            const readyChapters = STORY_CHAPTERS.filter(ch => {
+                const isDone = gameState.completedStoryChapters.includes(ch.id);
+                const prevDone = ch.id === 1 || gameState.completedStoryChapters.includes(ch.id - 1);
+                return prevDone && !isDone && ch.check(gameState);
+            }).length;
+
+            if (storyBadge) {
+                storyBadge.classList.toggle('hidden', readyChapters === 0);
+                storyBadge.textContent = readyChapters;
+            }
+        }
+
+        function refreshAllUI() {
+            updateTopStats();
+            updateBadges();
+            renderBeatAndProducerSelectors();
+            if (currentTab === 'mix') renderMixTab();
+            if (currentTab === 'distro') renderDistroTab();
+            if (currentTab === 'story') renderStoryTab();
+            if (currentTab === 'feats') renderFeatsTab();
+            if (currentTab === 'tours') renderToursTab();
+            if (currentTab === 'shop') renderShopTab();
+            if (currentTab === 'outfit') renderOutfitTab();
+            if (currentTab === 'chart') renderChartTab();
+            if (currentTab === 'profile') renderProfileTab();
+        }
+
+        setInterval(() => {
+            if (gameState.tracks.length > 0) {
+                const hypeMult = 0.8 + (gameState.hype / 100) * 0.7;
+                let totalCashTick = 0;
+                let totalFansTick = 0;
+                let totalStreamsTick = 0;
+
+                gameState.tracks.forEach(t => {
+                    const sGain = Math.max(2, Math.round((t.incomePerSec * 0.4 + t.fansPerSec * 2) * hypeMult));
+                    const cGain = t.incomePerSec * hypeMult;
+                    const fGain = t.fansPerSec * hypeMult;
+
+                    t.streams += sGain;
+                    totalStreamsTick += sGain;
+                    totalCashTick += cGain;
+                    totalFansTick += fGain;
+                });
+
+                gameState.money += totalCashTick;
+                gameState.totalFans += totalFansTick;
+                gameState.totalStreams += totalStreamsTick;
+            }
+
+            if (gameState.hype > 10) {
+                gameState.hype = Math.max(10, gameState.hype - 0.15);
+            }
+
+            updateTopStats();
+            updateBadges();
+            if (currentTab === 'tours') renderToursTab();
+            if (currentTab === 'distro' && !gameState.mixedTrack) renderDistroTab();
+        }, 1000);
+
+        setInterval(saveGame, 10000);
+
+        // ==================== 25. BACKGROUND STUDIO VISUALIZER ====================
+        function initBackgroundVisualizer() {
+            const canvas = document.getElementById('bg-visualizer');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let phase = 0;
+
+            function frame() {
+                const w = canvas.width = canvas.offsetWidth || 320;
+                const h = canvas.height = canvas.offsetHeight || 256;
+                ctx.clearRect(0, 0, w, h);
+
+                const bars = 28;
+                const bw = w / bars;
+                for (let i = 0; i < bars; i++) {
+                    const amp = isBeatPlaying || isRecordingActive ? 0.65 : 0.18;
+                    const bh = (Math.sin(phase + i * 0.45) * 0.5 + 0.5) * h * amp + 8;
+                    ctx.fillStyle = 'rgba(220, 20, 60, 0.35)';
+                    ctx.fillRect(i * bw + 2, h - bh, bw - 4, bh);
+                }
+                phase += isBeatPlaying || isRecordingActive ? 0.14 : 0.03;
+                requestAnimationFrame(frame);
+            }
+            frame();
+        }
+
+        // ==================== 26. TELEGRAM MINI APP INIT & BOOT ====================
+        function initTelegramMiniApp() {
+            try {
+                if (window.Telegram && window.Telegram.WebApp) {
+                    const tg = window.Telegram.WebApp;
+                    tg.ready();
+                    tg.expand();
+                    if (typeof tg.disableVerticalSwipes === 'function') {
+                        tg.disableVerticalSwipes();
+                    }
+                    if (typeof tg.setHeaderColor === 'function') {
+                        tg.setHeaderColor('#050203');
+                    }
+                    if (typeof tg.setBackgroundColor === 'function') {
+                        tg.setBackgroundColor('#050203');
+                    }
+                    if (!gameState.customNickSet && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                        const u = tg.initDataUnsafe.user;
+                        const autoNick = u.username || u.first_name;
+                        if (autoNick) {
+                            gameState.artistName = autoNick.slice(0, 22);
+                            saveGame();
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('Telegram WebApp SDK skipped:', e);
+            }
+        }
+
+        window.onload = function() {
+            loadGame();
+            initTelegramMiniApp();
+            spawnButterflies();
+            setupSplashScreen();
+            switchTab('studio');
+            refreshAllUI();
+            initBackgroundVisualizer();
+        };
+    </script>
+</body>
+</html>
